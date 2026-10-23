@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Album art plus title / artist / album (full or compact layout).

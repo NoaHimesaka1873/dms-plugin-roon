@@ -1,8 +1,8 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import qs.Modules.Plugins
-import qs.Modules.DankDash
+import qs.Modules.DDash
 import "./services"
 import "./components"
 
@@ -157,7 +157,7 @@ DashCardComponent {
             height: stacked ? buttonHeight * 2 + spacing : buttonHeight
             y: root.tiny || root.compact ? (parent.height - height) / 2 : parent.height - height
 
-            DankIconButton {
+            DIconButton {
                 id: playButton
                 x: 0
                 anchors.top: parent.top
@@ -183,7 +183,7 @@ DashCardComponent {
                 onClicked: RoonService.playPause()
             }
 
-            DankIconButton {
+            DIconButton {
                 id: previousButton
                 x: transport.stacked ? 0 : playButton.width + transport.spacing
                 anchors.bottom: parent.bottom
@@ -197,7 +197,7 @@ DashCardComponent {
                 onClicked: RoonService.previous()
             }
 
-            DankIconButton {
+            DIconButton {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 size: previousButton.size

@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Play queue of the selected zone (subscribed while visible).
@@ -12,7 +12,7 @@ Item {
     Component.onCompleted: RoonService.subscribeQueue()
     Component.onDestruction: RoonService.unsubscribeQueue()
 
-    DankListView {
+    DListView {
         id: list
         anchors.fill: parent
         clip: true
@@ -93,7 +93,7 @@ Item {
         spacing: Theme.spacingS
         visible: RoonService.queue.length === 0
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "queue_music"
             size: 40

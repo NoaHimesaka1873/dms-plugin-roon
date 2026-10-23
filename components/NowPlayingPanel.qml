@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Now playing for a resizable area (the dash tab widget). The seek bar always
@@ -104,7 +104,7 @@ Item {
                 spacing: Theme.spacingXS
                 visible: RoonService.selectedZone !== null
 
-                DankIcon {
+                DIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "speaker"
                     size: Theme.iconSizeSmall

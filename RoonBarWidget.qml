@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Common
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.Plugins
 import "./services"
@@ -153,7 +154,7 @@ PluginComponent {
                 width: parent.width
                 spacing: Theme.spacingS
 
-                DankDropdown {
+                DDropdown {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 36 - Theme.spacingS
                     compactMode: true
@@ -166,7 +167,7 @@ PluginComponent {
                     }
                 }
 
-                DankActionButton {
+                DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "open_in_new"
                     buttonSize: 36
@@ -223,7 +224,7 @@ PluginComponent {
                         color: RoonService.isPlaying ? Theme.primary : Theme.widgetTextColor
                     }
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         visible: root.pillIcon === "note"
                         name: "music_note"
@@ -275,7 +276,7 @@ PluginComponent {
                     color: prevArea.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.12) : "transparent"
                     opacity: RoonService.canPrevious ? 1 : 0.3
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: "skip_previous"
                         size: 12
@@ -298,7 +299,7 @@ PluginComponent {
                     anchors.verticalCenter: parent.verticalCenter
                     color: RoonService.isPlaying ? Theme.primary : Theme.primaryHover
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: RoonService.isPlaying ? "pause" : "play_arrow"
                         size: 14
@@ -320,7 +321,7 @@ PluginComponent {
                     color: nextArea.containsMouse ? Theme.withAlpha(Theme.surfaceText, 0.12) : "transparent"
                     opacity: RoonService.canNext ? 1 : 0.3
 
-                    DankIcon {
+                    DIcon {
                         anchors.centerIn: parent
                         name: "skip_next"
                         size: 12
@@ -374,7 +375,7 @@ PluginComponent {
                     color: RoonService.isPlaying ? Theme.primary : Theme.widgetTextColor
                 }
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     visible: root.pillIcon === "note"
                     name: "music_note"
@@ -405,7 +406,7 @@ PluginComponent {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: RoonService.isPlaying ? Theme.primary : Theme.primaryHover
 
-                DankIcon {
+                DIcon {
                     anchors.centerIn: parent
                     name: RoonService.isPlaying ? "pause" : "play_arrow"
                     size: 14
@@ -477,7 +478,7 @@ PluginComponent {
                 Row {
                 spacing: Theme.spacingXS
 
-                DankActionButton {
+                DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
                     iconName: "open_in_new"
                     buttonSize: 32
@@ -505,7 +506,7 @@ PluginComponent {
                     spacing: Theme.spacingM
                     topPadding: Theme.spacingS
 
-                    DankTabBar {
+                    DTabBar {
                         id: tabs
                         width: parent.width
                         tabHeight: 56
@@ -592,7 +593,7 @@ PluginComponent {
                                             anchors.centerIn: parent
                                             spacing: Theme.spacingXS
 
-                                            DankIcon {
+                                            DIcon {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 name: "radio"
                                                 size: Theme.iconSizeSmall

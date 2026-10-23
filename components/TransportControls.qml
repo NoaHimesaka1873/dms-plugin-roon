@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // shuffle · previous · play/pause · next · repeat, as Material 3 icon buttons
@@ -27,7 +27,7 @@ Item {
         anchors.centerIn: parent
         spacing: root.medium ? Theme.spacingS : Theme.spacingXS
 
-        DankIconButton {
+        DIconButton {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.showModes
             size: root.medium ? "m" : "s"
@@ -44,7 +44,7 @@ Item {
             onClicked: RoonService.setShuffle(!RoonService.shuffle)
         }
 
-        DankIconButton {
+        DIconButton {
             anchors.verticalCenter: parent.verticalCenter
             size: root.medium ? "m" : "s"
             iconName: "skip_previous"
@@ -55,7 +55,7 @@ Item {
             onClicked: RoonService.previous()
         }
 
-        DankIconButton {
+        DIconButton {
             anchors.verticalCenter: parent.verticalCenter
             size: root.medium ? "m" : "s"
             width: root.medium ? 96 : 72
@@ -73,7 +73,7 @@ Item {
             onClicked: RoonService.playPause()
         }
 
-        DankIconButton {
+        DIconButton {
             anchors.verticalCenter: parent.verticalCenter
             size: root.medium ? "m" : "s"
             iconName: "skip_next"
@@ -84,7 +84,7 @@ Item {
             onClicked: RoonService.next()
         }
 
-        DankIconButton {
+        DIconButton {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.showModes
             size: root.medium ? "m" : "s"

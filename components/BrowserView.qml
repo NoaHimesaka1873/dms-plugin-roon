@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Library browser: home / back / breadcrumb, search field, paged item list.
@@ -80,7 +80,7 @@ Item {
             width: parent.width
             spacing: Theme.spacingXS
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "home"
                 buttonSize: 32
@@ -89,7 +89,7 @@ Item {
                 onClicked: RoonService.browseHome()
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "arrow_back"
                 buttonSize: 32
@@ -115,7 +115,7 @@ Item {
                 elide: Text.ElideLeft
             }
 
-            DankActionButton {
+            DActionButton {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "refresh"
                 buttonSize: 32
@@ -125,7 +125,7 @@ Item {
             }
         }
 
-        DankTextField {
+        DTextField {
             id: searchField
             readonly property string defaultPlaceholder: "Search Roon library"
             width: parent.width
@@ -157,7 +157,7 @@ Item {
             width: parent.width
             height: parent.height - navRow.height - searchField.height - Theme.spacingS * 2
 
-            DankListView {
+            DListView {
                 id: list
                 anchors.fill: parent
                 clip: true
@@ -249,7 +249,7 @@ Item {
                             width: row.isHeader ? 0 : 28
                             height: 28
 
-                            DankIcon {
+                            DIcon {
                                 anchors.centerIn: parent
                                 name: row.isPlayable ? "play_arrow" : (row.modelData.inputPrompt ? "keyboard" : "chevron_right")
                                 size: Theme.iconSize - 4
@@ -282,7 +282,7 @@ Item {
                 spacing: Theme.spacingS
                 visible: RoonService.browseItems.length === 0 && !RoonService.browseLoading
 
-                DankIcon {
+                DIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     name: "library_music"
                     size: 40
@@ -296,7 +296,7 @@ Item {
                 }
             }
 
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: "hourglass_top"
                 size: 32

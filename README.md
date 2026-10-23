@@ -9,8 +9,8 @@ A [DankMaterialShell](https://danklinux.com) plugin that puts [Roon](https://roo
 | ![Bar pill](screenshots/pill.png) | ![Library browser](screenshots/browser.png) | ![Launcher search](screenshots/launcher.png) |
 
 - **Bar widget**: now-playing pill with title, artist and transport. Click opens the popout (or the Roon dash tab), middle click toggles playback, scroll changes the volume or skips tracks depending on what you pick in "Scroll action". The popout has album art, a seek bar, shuffle/repeat/Roon Radio, per-output volume, queue, library browser and zone picker. The pill shrinks to fit the title by default.
-- **Dash tab** (DMS 1.7): a grid of widgets you can move, resize, remove and add back. Now playing, Lyrics, Queue, Zones and Volume are placed by default, and Browse is in the "Add widget" menu. Open it with `dms ipc call dash open plugin_roon`.
-- **Dash card** (DMS 1.7): track, art, seek bar and transport, sized like the built-in media card. Click opens the Roon tab. Add it via the dash's Edit → Add widget.
+- **Dash tab** (DMS 2.0): a grid of widgets you can move, resize, remove and add back. Now playing, Lyrics, Queue, Zones and Volume are placed by default, and Browse is in the "Add widget" menu. Open it with `dms ipc call dash open plugin_roon`.
+- **Dash card** (DMS 2.0): track, art, seek bar and transport, sized like the built-in media card. Click opens the Roon tab. Add it via the dash's Edit → Add widget.
 - **Control Center tile**: play/pause toggle with compact controls.
 - **Launcher**: type `roon <query>` in DankLauncher to search your library. Tracks play; albums, artists and playlists open in a centered library browser. Hit Tab on a result for Play Now / Queue / Add Next / Start Radio. `roon` alone lists transport shortcuts, the library browser and your zones.
 - **Desktop widget**: resizable now-playing card on the desktop layer.
@@ -38,7 +38,7 @@ core, described above.
 
 ## Requirements
 
-- DankMaterialShell ≥ 1.7
+- DankMaterialShell ≥ 2.0
 - Node.js ≥ 20 on `PATH`
 - Roon Server reachable on the LAN (auto-discovery) or via a manual host:port
 

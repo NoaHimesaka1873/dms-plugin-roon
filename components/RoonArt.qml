@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Widgets
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 
 // Rounded album art with an icon placeholder. Keeps the previous image on
 // screen until the new one has decoded so track changes don't flash.
@@ -31,7 +31,7 @@ Item {
         radius: root.radius
         color: root.placeholderColor
 
-        DankIcon {
+        DIcon {
             anchors.centerIn: parent
             name: root.fallbackIcon
             size: Math.max(12, Math.min(parent.width, parent.height) * 0.5)

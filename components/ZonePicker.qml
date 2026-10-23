@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Zone list with state chips. Click selects; hover reveals transfer / group.
@@ -9,7 +9,7 @@ Item {
 
     readonly property real contentHeight: RoonService.zones.length > 0 ? list.contentHeight : 120
 
-    DankListView {
+    DListView {
         id: list
         anchors.fill: parent
         clip: true
@@ -100,7 +100,7 @@ Item {
                     visible: rowArea.containsMouse && !row.selected && RoonService.selectedZone !== null
                     width: visible ? implicitWidth : 0
 
-                    DankActionButton {
+                    DActionButton {
                         iconName: "move_down"
                         buttonSize: 28
                         iconSize: Theme.iconSizeSmall
@@ -108,7 +108,7 @@ Item {
                         onClicked: RoonService.transferTo(row.modelData.zoneId)
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         iconName: "speaker_group"
                         buttonSize: 28
                         iconSize: Theme.iconSizeSmall

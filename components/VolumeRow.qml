@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // One output's volume: mute button, slider (or +/- for incremental
@@ -43,7 +43,7 @@ Item {
         spacing: Theme.spacingS
         visible: !root.hasVolume
 
-        DankIcon {
+        DIcon {
             anchors.verticalCenter: parent.verticalCenter
             name: "speaker"
             size: Theme.iconSize - 4
@@ -66,7 +66,7 @@ Item {
         spacing: Theme.spacingS
         visible: root.hasVolume
 
-        DankActionButton {
+        DActionButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: root.muted ? "volume_off" : (root.hasVolume && !root.incremental && root.volume.value <= root.volume.min + (root.volume.max - root.volume.min) * 0.05 ? "volume_mute" : "volume_up")
             iconColor: root.muted ? Theme.error : Theme.surfaceText
@@ -104,7 +104,7 @@ Item {
                 }
             }
 
-            DankSlider {
+            DSlider {
                 id: slider
                 width: parent.width
                 visible: !root.incremental
@@ -131,13 +131,13 @@ Item {
                 height: 32
                 spacing: Theme.spacingS
 
-                DankActionButton {
+                DActionButton {
                     iconName: "remove"
                     buttonSize: 28
                     onClicked: RoonService.volumeStep(root.output.outputId, -1)
                 }
 
-                DankActionButton {
+                DActionButton {
                     iconName: "add"
                     buttonSize: 28
                     onClicked: RoonService.volumeStep(root.output.outputId, 1)

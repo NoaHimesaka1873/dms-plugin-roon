@@ -1,7 +1,7 @@
 import QtQuick
 import qs.Common
 import qs.Modules.Plugins
-import qs.Widgets
+import qs.DCommon.Widgets
 import "./services"
 
 PluginSettings {
@@ -53,13 +53,13 @@ PluginSettings {
     Row {
         spacing: Theme.spacingS
 
-        DankButton {
+        DButton {
             text: "Restart bridge"
             iconName: "restart_alt"
             onClicked: RoonService.restartBridge()
         }
 
-        DankButton {
+        DButton {
             text: "Re-pair"
             iconName: "link_off"
             onClicked: RoonService.forgetCore()
@@ -302,7 +302,7 @@ PluginSettings {
                         color: Theme.surfaceVariantText
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         anchors.verticalCenter: parent.verticalCenter
                         iconName: "delete"
                         buttonSize: 32
@@ -318,14 +318,14 @@ PluginSettings {
         width: parent.width
         spacing: Theme.spacingS
 
-        DankTextField {
+        DTextField {
             id: nameInput
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - sizePicker.width - addButton.width - Theme.spacingS * 2
             placeholderText: "Variant name (e.g. Compact)"
         }
 
-        DankDropdown {
+        DDropdown {
             id: sizePicker
             anchors.verticalCenter: parent.verticalCenter
             property string sizeValue: "0"
@@ -340,7 +340,7 @@ PluginSettings {
             }
         }
 
-        DankButton {
+        DButton {
             id: addButton
             anchors.verticalCenter: parent.verticalCenter
             text: "Add"
@@ -406,21 +406,21 @@ PluginSettings {
     Row {
         spacing: Theme.spacingS
 
-        DankButton {
+        DButton {
             visible: RoonService.roonAppAvailable
             text: "Open Roon"
             iconName: "open_in_new"
             onClicked: RoonService.openRoonApp()
         }
 
-        DankButton {
+        DButton {
             visible: RoonService.bottlesKind !== "none" && !RoonService.roonInstalled
             text: "Set up Roon in Bottles"
             iconName: "download"
             onClicked: RoonService.installRoonApp()
         }
 
-        DankButton {
+        DButton {
             text: "Re-detect"
             iconName: "refresh"
             onClicked: RoonService.detectRoonApp()

@@ -2,12 +2,12 @@ import QtQuick
 import Quickshell
 import qs.Common
 import qs.Modals.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "./services"
 import "./components"
 
 // Centered library browser, opened from launcher results or `dms ipc call roon browse`.
-DankModal {
+DModal {
     id: root
 
     layerNamespace: "dms:plugins:roon-browse"
@@ -52,7 +52,7 @@ DankModal {
                         color: Theme.surfaceVariantText
                     }
 
-                    DankActionButton {
+                    DActionButton {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         iconName: "close"

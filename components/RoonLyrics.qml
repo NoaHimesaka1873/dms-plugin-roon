@@ -1,12 +1,12 @@
 import QtQuick
 import qs.Common
 import qs.Services
-import qs.Widgets
-import qs.Modules.DankDash.Media
+import qs.DCommon.Widgets
+import qs.Modules.DDash.Media
 import "../services"
 
 // Lyrics for the selected zone, through DMS's own lyrics engine and view
-// (LyricsController + LyricsOverlay, DMS 1.7), from the user's enabled lyrics
+// (LyricsController + LyricsOverlay, DMS 2.0), from the user's enabled lyrics
 // providers in their order. Roon's own lyrics are one of them: the plugin's
 // "Roon" provider (lyrics-provider.js).
 Item {
@@ -54,7 +54,7 @@ Item {
         spacing: Theme.spacingS
         visible: root.unsyncedOnly
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: "lyrics"
             size: Theme.iconSizeLarge

@@ -1,6 +1,6 @@
 import QtQuick
 import qs.Common
-import qs.Widgets
+import qs.DCommon.Widgets
 import "../services"
 
 // Shown instead of the player while the bridge is not paired with a core.
@@ -45,7 +45,7 @@ Item {
         width: parent.width - Theme.spacingXL * 2
         spacing: Theme.spacingM
 
-        DankIcon {
+        DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.icon
             size: 48
@@ -75,14 +75,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.spacingS
 
-            DankButton {
+            DButton {
                 visible: root.state_ === "unauthorized" && RoonService.roonAppAvailable
                 text: "Open Roon"
                 iconName: "open_in_new"
                 onClicked: RoonService.openRoonApp()
             }
 
-            DankButton {
+            DButton {
                 text: root.crashed ? "Start bridge" : "Retry"
                 iconName: "refresh"
                 onClicked: RoonService.restartBridge()
