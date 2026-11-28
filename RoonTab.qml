@@ -18,7 +18,7 @@ DashTabComponent {
 
     menuActions: [
         {
-            label: "Open Roon",
+            label: "Open " + RoonService.appName,
             iconName: "open_in_new",
             visible: RoonService.roonAppAvailable,
             action: () => RoonService.openRoonApp()

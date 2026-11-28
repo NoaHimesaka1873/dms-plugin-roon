@@ -25,6 +25,10 @@ const DURATION_TOLERANCE = 3;
 
 const cacheHome = process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache");
 const stateFile = path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "state.json");
+const loomStateFiles = [
+  path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "loom-state.json"),
+  path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "duxroon-state.json"),
+];
 
 const norm = (s) => String(s || "").normalize("NFKC").toLowerCase().trim();
 // Roon joins credits with " / ", DMS and MPRIS clients with ", " or "&".
@@ -58,7 +62,27 @@ function readState() {
   return state;
 }
 
+function lookupDuxRoon(track) {
+  for (const file of loomStateFiles) {
+    let st;
+    try {
+      st = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      continue;
+    }
+    try {
+      process.kill(st.pid, 0);
+    } catch {
+      continue;
+    }
+    if (st.lrc && matches(track, st)) return { lrc: st.lrc };
+  }
+  return null;
+}
+
 function lookup(track) {
+  const fromDux = lookupDuxRoon(track);
+  if (fromDux) return fromDux;
   const state = readState();
   if (!state) return { error: "Roon bridge not running" };
   const zone = Object.values(state.zones || {}).find((z) => matches(track, z));

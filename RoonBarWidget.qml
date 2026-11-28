@@ -172,7 +172,7 @@ PluginComponent {
                     iconName: "open_in_new"
                     buttonSize: 36
                     visible: RoonService.roonAppAvailable
-                    tooltipText: "Open Roon"
+                    tooltipText: "Open " + RoonService.appName
                     onClicked: RoonService.openRoonApp()
                 }
             }
@@ -484,7 +484,7 @@ PluginComponent {
                     buttonSize: 32
                     iconSize: Theme.iconSize - 4
                     visible: RoonService.roonAppAvailable
-                    tooltipText: "Open Roon"
+                    tooltipText: "Open " + RoonService.appName
                     onClicked: RoonService.openRoonApp()
                 }
                 }

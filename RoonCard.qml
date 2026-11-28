@@ -86,6 +86,15 @@ DashCardComponent {
             radius: Theme.cornerRadius
             visible: root.showArtwork && width > 0
             source: root.showArtwork ? RoonService.nowPlayingArtUrl(256) : ""
+            MouseArea {
+                anchors.fill: parent
+                enabled: RoonService.useDuxRoon && root.hasTrack
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    const ak = RoonService.duxroonNowPlaying.albumKey;
+                    RoonService.openDuxRoon(ak ? { album: ak } : { page: "nowplaying" });
+                }
+            }
         }
 
         Column {

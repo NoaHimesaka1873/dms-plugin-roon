@@ -9,6 +9,7 @@ const { RoonBridge } = require("./roon");
 const { BrowseSessions } = require("./browse");
 const { MprisBridge } = require("./mpris");
 const { RoonDisplay, LyricsStore } = require("./lyrics");
+const { DuxRoonClient, readDuxRoonManualHost } = require("./duxroon");
 
 const VERSION = "0.2.0";
 
@@ -124,6 +125,14 @@ function otherBridgeRunning(pidFile) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
+  // Share Loom's manual Core IP/hostname (e.g. Tailscale) when DMS is in discovery mode.
+  if (opts.mode === "discovery" && !opts.host) {
+    const sharedHost = readDuxRoonManualHost();
+    if (sharedHost) {
+      opts.host = sharedHost;
+      opts.mode = "manual";
+    }
+  }
   fs.mkdirSync(opts.stateDir, { recursive: true });
   const pidFile = path.join(opts.stateDir, "bridge.pid");
 
@@ -144,6 +153,10 @@ function main() {
   const lyrics = new LyricsStore(opts.cacheDir, log);
   const mpris = new MprisBridge(bridge, log);
   const display = opts.displayZone ? new RoonDisplay({ stateDir: opts.stateDir, log }) : null;
+  const duxroon = new DuxRoonClient(log);
+  duxroon.on("state", (st) => proto.send({ type: "duxroon_state", connected: true, ...st }));
+  duxroon.on("disconnected", () => proto.send({ type: "duxroon_state", connected: false }));
+  duxroon.on("searchResult", (res) => proto.send({ type: "duxroon_search_result", id: res.id, results: res.results }));
   let mprisWanted = false;
   let queueWanted = false;
   let queueMax = 50;
@@ -236,8 +249,11 @@ function main() {
       if (queueWanted && bridge.selectedZoneId && bridge.transport && bridge.queueZoneId !== bridge.selectedZoneId) {
         bridge.subscribeQueue(bridge.selectedZoneId, queueMax);
       }
+      if (!m.fromDuxRoon && bridge.selectedZoneId)
+        duxroon.send({ cmd: "setZone", zoneId: bridge.selectedZoneId });
       return { selectedZoneId: bridge.selectedZoneId };
     },
+    duxroon_cmd: (m) => ({ ok: duxroon.send(m.payload || {}) }),
     control: (m) => bridge.control(m.zoneId || bridge.selectedZoneId, m.action),
     seek: (m) => bridge.seek(m.zoneId || bridge.selectedZoneId, m.how, m.seconds),
     volume: (m) => bridge.volume(m.outputId, m.how, m.value),
@@ -325,6 +341,7 @@ function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     try {
+      duxroon.stop();
       mpris.disable();
       if (display) display.stop();
       bridge.stop();
@@ -350,6 +367,7 @@ function main() {
   });
 
   bridge.start();
+  duxroon.start();
 }
 
 main();

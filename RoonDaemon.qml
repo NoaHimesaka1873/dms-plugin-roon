@@ -148,7 +148,7 @@ PluginComponent {
         }
         function open(): string {
             if (!RoonService.roonAppAvailable)
-                return "Roon app not found (install it in Bottles)";
+                return "No Roon app found (install Loom, or Roon in Bottles)";
             return RoonService.openRoonApp() ? "focused" : "launched";
         }
         function browse(): string {

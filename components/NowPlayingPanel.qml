@@ -48,6 +48,15 @@ Item {
         radius: Theme.cornerRadius + 4
         visible: width > 0
         source: RoonService.nowPlayingArtUrl(root.artSize > 256 ? 800 : 512)
+        MouseArea {
+            anchors.fill: parent
+            enabled: RoonService.useDuxRoon && RoonService.hasTrack
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: {
+                const ak = RoonService.duxroonNowPlaying.albumKey;
+                RoonService.openDuxRoon(ak ? { album: ak } : { page: "nowplaying" });
+            }
+        }
     }
 
     Item {
@@ -113,10 +122,83 @@ Item {
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: RoonService.selectedZone ? RoonService.selectedZone.name : ""
+                    text: {
+                        const z = RoonService.selectedZone ? RoonService.selectedZone.name : "";
+                        const fmt = RoonService.duxroonConnected ? (RoonService.duxroonNowPlaying.format || "") : "";
+                        const q = RoonService.duxroonConnected && RoonService.duxroonSignalPath ? (RoonService.duxroonSignalPath.quality || "") : "";
+                        return [z, fmt, q].filter(s => s !== "").join(" · ");
+                    }
                     font.pixelSize: Theme.fontSizeSmall
                     color: root.accentColor
                     wrapMode: Text.NoWrap
+                }
+            }
+
+            // Internal-protocol quick actions when DuxRoon is connected (heart, Listen Later, MUSE presets).
+            Flow {
+                x: root.vertical ? (parent.width - width) / 2 : 0
+                width: Math.min(parent.width, implicitWidth)
+                topPadding: Theme.spacingXS
+                spacing: Theme.spacingXS
+                visible: RoonService.duxroonConnected && RoonService.hasTrack
+
+                DIconButton {
+                    size: "xs"
+                    iconName: "favorite"
+                    checkable: true
+                    checked: !!RoonService.duxroonNowPlaying.favorite
+                    iconFilled: checked
+                    iconColor: checked ? root.accentColor : root.mutedColor
+                    Accessible.name: checked ? "Remove from favourites" : "Add to favourites"
+                    onClicked: RoonService.toggleFavorite()
+                }
+                DIconButton {
+                    size: "xs"
+                    iconName: "schedule"
+                    iconColor: RoonService.duxroonNowPlaying.listenLater ? root.accentColor : root.mutedColor
+                    Accessible.name: "Add to Listen Later"
+                    onClicked: RoonService.addListenLater()
+                }
+                DIconButton {
+                    size: "xs"
+                    iconName: "tune"
+                    checkable: true
+                    checked: !!RoonService.duxroonDsp.enabled
+                    iconColor: checked ? root.accentColor : root.mutedColor
+                    Accessible.name: "MUSE DSP"
+                    onClicked: {
+                        if (!RoonService.duxroonDsp.supported)
+                            RoonService.loadDsp();
+                        else
+                            RoonService.setDspEnabled(!RoonService.duxroonDsp.enabled);
+                    }
+                }
+                Repeater {
+                    model: (RoonService.duxroonDsp && RoonService.duxroonDsp.presets) ? RoonService.duxroonDsp.presets : []
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool active: modelData.name === (RoonService.duxroonDsp.activePreset || "")
+                        implicitHeight: 28
+                        implicitWidth: presetLabel.implicitWidth + 20
+                        radius: height / 2
+                        color: active ? RoonService.accentContainer : Theme.withAlpha(root.textColor, 0.10)
+
+                        StyledText {
+                            id: presetLabel
+                            anchors.centerIn: parent
+                            text: modelData.name || ""
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: active ? Font.DemiBold : Font.Medium
+                            color: active ? RoonService.onAccentContainer : root.textColor
+                            wrapMode: Text.NoWrap
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: RoonService.loadDspPreset(modelData.oid)
+                        }
+                    }
                 }
             }
         }

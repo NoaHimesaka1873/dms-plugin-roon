@@ -389,14 +389,30 @@ PluginSettings {
         color: Theme.surfaceText
     }
 
+    SelectionSetting {
+        settingKey: "roonAppChoice"
+        label: "Open with"
+        description: "The app \"Open\" focuses or launches. Auto prefers Loom when it's installed."
+        options: [
+            { label: "Auto", value: "auto" },
+            { label: "Loom", value: "loom" },
+            { label: "Roon (Bottles)", value: "roon" }
+        ]
+        defaultValue: "auto"
+    }
+
     StyledText {
         width: parent.width
         text: {
+            if (RoonService.useDuxRoon)
+                return "Loom found. \"Open\" brings it up on the zone selected here.";
+            if (RoonService.appChoice === "loom" || RoonService.appChoice === "duxroon")
+                return "Loom isn't installed (no loomd), so \"Open\" is hidden.";
             if (RoonService.roonInstalled)
                 return "Roon desktop app found in Bottles" + (RoonService.bottlesKind === "flatpak" ? " (Flatpak)" : "") + ". \"Open in Roon\" focuses or launches it.";
             if (RoonService.bottlesKind !== "none")
                 return "Bottles is installed but no Roon bottle was found. \"Set up Roon in Bottles\" creates the bottle and opens Bottles, where Install Programs → Roon applies the official Roon installer manifest (.NET Desktop 10 + Roon).";
-            return "Bottles is not installed, so \"Open in Roon\" is hidden. Install Bottles (Flatpak or native) and Roon into a bottle named \"Roon\" to enable it.";
+            return "Neither Loom nor Roon in Bottles was found, so \"Open\" is hidden. Install Loom, or Roon into a Bottles bottle named \"Roon\".";
         }
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.surfaceVariantText
@@ -408,13 +424,13 @@ PluginSettings {
 
         DButton {
             visible: RoonService.roonAppAvailable
-            text: "Open Roon"
+            text: "Open " + RoonService.appName
             iconName: "open_in_new"
             onClicked: RoonService.openRoonApp()
         }
 
         DButton {
-            visible: RoonService.bottlesKind !== "none" && !RoonService.roonInstalled
+            visible: !RoonService.useDuxRoon && RoonService.bottlesKind !== "none" && !RoonService.roonInstalled
             text: "Set up Roon in Bottles"
             iconName: "download"
             onClicked: RoonService.installRoonApp()

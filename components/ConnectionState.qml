@@ -34,7 +34,9 @@ Item {
         if (crashed)
             return "Check the shell log, then restart the bridge.";
         if (state_ === "unauthorized")
-            return "Found " + RoonService.coreName + ". Open Roon → Settings → Extensions and press Enable next to \"DMS Roon\".";
+            return RoonService.useDuxRoon
+                ? "Found " + RoonService.coreName + ". Open Loom to auto-approve \"DMS Roon\"."
+                : "Found " + RoonService.coreName + ". Open Roon → Settings → Extensions and press Enable next to \"DMS Roon\".";
         if (state_ === "discovering" || state_ === "starting")
             return "Waiting for a Roon Server on the local network.";
         return "Retrying automatically. Start Roon Server, or check the manual host in the plugin settings.";
@@ -76,10 +78,10 @@ Item {
             spacing: Theme.spacingS
 
             DButton {
-                visible: root.state_ === "unauthorized" && RoonService.roonAppAvailable
-                text: "Open Roon"
+                visible: root.state_ === "unauthorized" && (RoonService.useDuxRoon || RoonService.roonInstalled)
+                text: RoonService.useDuxRoon ? "Open Loom" : "Open Roon"
                 iconName: "open_in_new"
-                onClicked: RoonService.openRoonApp()
+                onClicked: RoonService.useDuxRoon ? RoonService.openDuxRoon({ page: "settings" }) : RoonService.openRoonDesktop()
             }
 
             DButton {
