@@ -19,7 +19,7 @@ Singleton {
     property string bottlesKind: "none"
     property bool roonInstalled: false
     // Loom, the native Roon remote (github.com/noas-slopware/loom): its backend
-    // `loomd` (package loom-backend) on PATH.
+    // `loomd` (package loomd) on PATH.
     property bool duxroonInstalled: false
     // Live IPC state from loomd (via bridge/src/duxroon.js).
     property bool duxroonConnected: false

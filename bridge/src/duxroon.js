@@ -15,7 +15,7 @@ function socketPath() {
   return `/tmp/codes.noa.Loomd-${uid}`;
 }
 
-// loomd from PATH (loom-backend package) or a local install.
+// loomd from PATH (loomd package) or a local install.
 function findLoomd() {
   const dirs = (process.env.PATH || "").split(":").filter(Boolean);
   dirs.push(path.join(os.homedir(), ".local", "bin"), "/usr/local/bin", "/usr/bin");
