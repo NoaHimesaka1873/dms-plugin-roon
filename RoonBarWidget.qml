@@ -19,7 +19,7 @@ PluginComponent {
 
     property var popoutService: null
     property var widgetData: null
-    property string variantId: ""
+    property var variantId: null
     property var variantData: null
     property int requestedTab: 0
     signal showTab(int index)
@@ -462,7 +462,6 @@ PluginComponent {
 
             width: parent.width
             headerText: " "
-            showCloseButton: true
             closePopout: popoutRoot.closePopout
 
             property int currentTab: root.requestedTab

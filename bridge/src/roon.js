@@ -3,7 +3,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const EventEmitter = require("node:events");
-const RoonApi = require("node-roon-api");
+// Patched copy of node-roon-api, see vendor/node-roon-api/lib.js for what changed.
+const RoonApi = require("../vendor/node-roon-api");
 const RoonApiTransport = require("node-roon-api-transport");
 const RoonApiBrowse = require("node-roon-api-browse");
 const RoonApiImage = require("node-roon-api-image");
@@ -12,6 +13,68 @@ const RoonApiStatus = require("node-roon-api-status");
 const SOOD_SERVICE_ID = "00720724-5143-4a9b-abac-0e50cba674bb";
 const UNAUTHORIZED_AFTER_MS = 5000;
 const OTHER_ZONE_SEEK_THROTTLE_MS = 5000;
+const DEFAULT_PORT = 9330;
+const RETRY_MIN_MS = 1000;
+const RETRY_MAX_MS = 30000;
+// Before the extension id carried the host name, every machine registered as this one.
+const LEGACY_EXTENSION_ID = "codes.noa.dms-roon";
+
+// The manual host field gets "http://", a path or "host:port" pasted into it,
+// and node-roon-api builds ws://<host>:<port>/api from it. Keep the host part
+// (IPv6 literals in brackets) and let an inline :port win over the port setting.
+function normalizeHost(raw) {
+  let host = String(raw == null ? "" : raw).trim();
+  host = host.replace(/^(?:wss?|https?):\/\//i, "").replace(/\/.*$/, "");
+  let port = 0;
+  const m = host.match(/^\[([^\]]+)\](?::(\d+))?$/) || host.match(/^([^:]+):(\d+)$/);
+  if (m) {
+    host = m[1].includes(":") ? `[${m[1]}]` : m[1];
+    if (m[2]) port = Number(m[2]);
+  } else if (host.split(":").length > 2) {
+    host = `[${host}]`; // bare IPv6 literal
+  }
+  return { host, port: port > 0 && port < 65536 ? port : 0 };
+}
+
+// Why a connection failed, in a few words for the status line.
+function describeError(err) {
+  if (!err) return "";
+  const code = err.code || (err.cause && err.cause.code) || "";
+  switch (code) {
+    case "ECONNREFUSED":
+      return "connection refused";
+    case "ENOTFOUND":
+    case "EAI_AGAIN":
+      return "host not found";
+    case "EHOSTUNREACH":
+    case "ENETUNREACH":
+      return "no route to host";
+    case "ETIMEDOUT":
+      return "timed out";
+    default:
+      break;
+  }
+  const message = String(err.message || "");
+  if (/handshake has timed out/i.test(message)) return "timed out";
+  const http = message.match(/Unexpected server response: (\d+)/);
+  if (http) return `HTTP ${http[1]}, not a Roon Server`;
+  return message;
+}
+
+// roon-state.json keeps the pairing state per extension id, because a token the
+// Core hands out belongs to the extension id it was issued for:
+//   { "extensions": { "<extension id>": { "tokens": { "<core id>": "..." }, "paired_core_id": "..." } } }
+// A file from before (flat {tokens, paired_core_id}) was written under the old
+// shared id and is filed under it, so a new per-host id starts unpaired.
+function migrateStateFile(file) {
+  if (!file || typeof file !== "object" || Array.isArray(file)) return { extensions: {} };
+  if (file.extensions && typeof file.extensions === "object") return file;
+  const out = { extensions: {} };
+  const legacy = {};
+  for (const [k, v] of Object.entries(file)) legacy[k] = v;
+  if (Object.keys(legacy).length) out.extensions[LEGACY_EXTENSION_ID] = legacy;
+  return out;
+}
 
 // Owns the Roon connection (discovery or manual), the zone cache and the
 // transport commands. Emits: status, zones, zone_changed, seek, queue, selected, paired, unpaired.
@@ -19,6 +82,12 @@ class RoonBridge extends EventEmitter {
   constructor(opts) {
     super();
     this.opts = opts;
+    const manual = normalizeHost(opts.host);
+    this.opts.host = manual.host;
+    this.opts.port = manual.port || Number(opts.port) || DEFAULT_PORT;
+    // The Core address saved in Loom (Loom.conf core/manualHost, or loomd's live
+    // manualCoreHost): a Core that multicast discovery can't find, like one over Tailscale.
+    this.loomHost = normalizeHost(opts.loomHost);
     this.stateFile = path.join(opts.stateDir, "roon-state.json");
     this.roon = null;
     this.core = null;
@@ -33,8 +102,8 @@ class RoonBridge extends EventEmitter {
     this._seekLast = new Map();
     this._coreSeenTimer = null;
     this._manualMoo = null;
-    this._manualRetry = 0;
-    this._manualTimer = null;
+    this._retry = 0;
+    this._retryTimer = null;
     this._stopped = false;
   }
 
@@ -44,18 +113,25 @@ class RoonBridge extends EventEmitter {
 
   // --- persisted state (pairing token) -------------------------------------
 
-  loadState() {
+  _readStateFile() {
     try {
-      return JSON.parse(fs.readFileSync(this.stateFile, "utf8")) || {};
+      return migrateStateFile(JSON.parse(fs.readFileSync(this.stateFile, "utf8")));
     } catch {
-      return {};
+      return migrateStateFile(null);
     }
   }
 
+  loadState() {
+    const entry = this._readStateFile().extensions[this.opts.extensionId];
+    return entry && typeof entry === "object" ? { ...entry } : {};
+  }
+
   saveState(state) {
+    const file = this._readStateFile();
+    file.extensions[this.opts.extensionId] = state || {};
     fs.mkdirSync(this.opts.stateDir, { recursive: true });
     const tmp = this.stateFile + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
+    fs.writeFileSync(tmp, JSON.stringify(file, null, 2));
     fs.renameSync(tmp, this.stateFile);
   }
 
@@ -81,34 +157,48 @@ class RoonBridge extends EventEmitter {
       required_services: [RoonApiTransport, RoonApiBrowse, RoonApiImage],
       provided_services: [this.svcStatus],
     });
-    this.svcStatus.set_status("Waiting for DankMaterialShell", false);
+    this.svcStatus.set_status("Waiting for Dux Modular Shell", false);
     this._connect();
   }
 
   stop() {
     this._stopped = true;
-    if (this._coreSeenTimer) clearTimeout(this._coreSeenTimer);
-    if (this._manualTimer) clearTimeout(this._manualTimer);
-    this._coreSeenTimer = null;
-    this._manualTimer = null;
+    this._disconnect();
     this.stopQueue();
-    try {
-      if (this.roon && this.roon.stop_discovery) this.roon.stop_discovery();
-      if (this.roon && this.roon.disconnect_all) this.roon.disconnect_all();
-      if (this._manualMoo) this._manualMoo.transport.close();
-    } catch (e) {
-      this.log("warn", "stop: " + e.message);
-    }
   }
 
-  // Switch connection mode at runtime (settings change). Restarts the connection.
+  // Where the bridge connects right now: the manual host when manual mode has
+  // one, else the Core address saved in Loom, else SOOD discovery.
+  _target() {
+    if (this.opts.mode === "manual" && this.opts.host)
+      return { mode: "manual", host: this.opts.host, port: this.opts.port, via: "" };
+    if (this.loomHost.host)
+      return { mode: "manual", host: this.loomHost.host, port: this.loomHost.port || this.opts.port, via: " (the Core address set in Loom)" };
+    return { mode: "discovery", host: "", port: 0, via: "" };
+  }
+
+  static _sameTarget(a, b) {
+    return a.mode === b.mode && a.host === b.host && a.port === b.port;
+  }
+
+  // Settings changed. Reconnects when that changes where the bridge connects.
   setConnection({ mode, host, port }) {
-    const changed = mode !== this.opts.mode || host !== this.opts.host || Number(port) !== Number(this.opts.port);
-    this.opts.mode = mode || "discovery";
-    this.opts.host = host || "";
-    this.opts.port = Number(port) || 9330;
-    if (!changed) return false;
-    this._reconnect();
+    const before = this._target();
+    const manual = normalizeHost(host);
+    this.opts.mode = mode === "manual" ? "manual" : "discovery";
+    this.opts.host = manual.host;
+    this.opts.port = manual.port || Number(port) || DEFAULT_PORT;
+    if (RoonBridge._sameTarget(before, this._target())) return false;
+    this._retarget();
+    return true;
+  }
+
+  // Loom's Core address changed (loomd's manualCoreHost).
+  setLoomHost(raw) {
+    const before = this._target();
+    this.loomHost = normalizeHost(raw);
+    if (RoonBridge._sameTarget(before, this._target())) return false;
+    this._retarget();
     return true;
   }
 
@@ -117,42 +207,51 @@ class RoonBridge extends EventEmitter {
     delete state.tokens;
     delete state.paired_core_id;
     this.saveState(state);
-    if (this.roon) {
-      this.roon.paired_core_id = undefined;
-      this.roon.paired_core = undefined;
-      this.roon.is_paired = false;
-    }
-    this._reconnect();
+    this._retarget();
   }
 
-  _reconnect() {
+  // Connect somewhere else. node-roon-api pairs with the first core that registers
+  // us and then ignores every other one until that core sends pairing:1/pair; a
+  // new address may well be another core, so start over like a fresh bridge does.
+  _retarget() {
+    this._disconnect();
+    if (this.roon) this.roon.forget_paired_core();
+    this._retry = 0;
+    // Give SOOD's sockets a moment to close before discovery binds them again.
+    this._retryTimer = setTimeout(() => {
+      this._retryTimer = null;
+      this._connect();
+    }, 250);
+  }
+
+  // Close every connection. A paired core reports core_unpaired on the way out.
+  _disconnect() {
+    if (this._coreSeenTimer) clearTimeout(this._coreSeenTimer);
+    if (this._retryTimer) clearTimeout(this._retryTimer);
+    this._coreSeenTimer = null;
+    this._retryTimer = null;
     try {
-      if (this.roon.stop_discovery) this.roon.stop_discovery();
-      if (this.roon.disconnect_all) this.roon.disconnect_all();
+      if (this.roon && this.roon.stop_discovery) this.roon.stop_discovery();
+      if (this.roon && this.roon.disconnect_all) this.roon.disconnect_all();
       if (this._manualMoo) {
         const moo = this._manualMoo;
         this._manualMoo = null;
         moo.transport.close();
       }
     } catch (e) {
-      this.log("warn", "reconnect: " + e.message);
+      this.log("warn", "disconnect: " + e.message);
     }
-    if (this._manualTimer) clearTimeout(this._manualTimer);
-    this._manualTimer = null;
-    this._manualRetry = 0;
-    setTimeout(() => this._connect(), 250);
   }
 
   _connect() {
     if (this._stopped) return;
-    if (this.opts.mode === "manual" && this.opts.host) {
-      this._setStatus({ state: "discovering", message: `Connecting to ${this.opts.host}:${this.opts.port}` });
+    if (this._target().mode === "manual") {
       this._manualConnect();
-    } else {
-      this._setStatus({ state: "discovering", message: "Looking for Roon Server" });
-      this.roon.start_discovery();
-      this._hookSood();
+      return;
     }
+    this._setStatus({ state: "discovering", coreName: "", coreId: "", host: "", httpPort: 0, message: "Looking for Roon Server on the local network" });
+    this.roon.start_discovery();
+    this._hookSood();
   }
 
   _hookSood() {
@@ -179,41 +278,66 @@ class RoonBridge extends EventEmitter {
         state: "unauthorized",
         host: ip || "",
         httpPort: Number(props.http_port) || 0,
-        coreName: props.display_name || props.name || "",
-        message: 'Enable "DMS Roon" in Roon → Settings → Extensions',
+        coreName: props.display_name || props.name || ip || "",
+        message: `Enable "${this.opts.displayName}" in Roon → Settings → Extensions`,
       });
     }, UNAUTHORIZED_AFTER_MS);
   }
 
+  // One WebSocket to the manual host (or Loom's). node-roon-api registers on it
+  // once it opens; when it closes, for any reason, try again with backoff.
   _manualConnect() {
     if (this._stopped || this._manualMoo) return;
-    const host = this.opts.host;
-    const port = Number(this.opts.port) || 9330;
-    this._manualMoo = this.roon.ws_connect({
+    const target = this._target();
+    if (target.mode !== "manual") return;
+    const { host, port, via } = target;
+    this._setStatus({ state: "discovering", coreName: "", coreId: "", host, httpPort: port, message: `Connecting to ${host}:${port}${via}` });
+    let opened = false;
+    let error = null;
+    const moo = this.roon.ws_connect({
       host,
       port,
-      onclose: () => {
-        this._manualMoo = null;
-        if (this.status.state === "paired") this._onUnpaired(this.core);
-        this._scheduleManualRetry();
+      onopen: () => {
+        opened = true;
+        if (this._manualMoo === moo) this._coreSeen(host, { http_port: port });
       },
-      onerror: () => {},
+      onerror: (_moo, err) => {
+        error = err || error;
+      },
+      onclose: () => this._manualClosed(moo, target, opened, error),
     });
-    this._coreSeen(host, { http_port: port });
+    this._manualMoo = moo;
   }
 
-  _scheduleManualRetry() {
-    if (this._stopped || this.opts.mode !== "manual") return;
-    const delay = Math.min(30000, 1000 * 2 ** Math.min(this._manualRetry++, 5));
-    this._manualTimer = setTimeout(() => {
-      this._manualTimer = null;
+  _manualClosed(moo, target, opened, error) {
+    if (this._manualMoo !== moo) return; // closed on purpose (reconnect, stop)
+    this._manualMoo = null;
+    if (this._coreSeenTimer) clearTimeout(this._coreSeenTimer);
+    this._coreSeenTimer = null;
+    if (this._stopped) return;
+    const delay = Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** this._retry);
+    this._retry = Math.min(this._retry + 1, 5);
+    const where = `${target.host}:${target.port}`;
+    const why = describeError(error);
+    const what = opened ? `Lost the connection to ${where}` : `Can't reach ${where}${why ? ` (${why})` : ""}`;
+    this.log("info", `${what}${target.via}; retrying in ${delay / 1000} s`);
+    this._setStatus({
+      state: "disconnected",
+      coreName: "",
+      coreId: "",
+      host: target.host,
+      httpPort: target.port,
+      message: `${what}. Retrying in ${Math.round(delay / 1000)} s.`,
+    });
+    this._retryTimer = setTimeout(() => {
+      this._retryTimer = null;
       this._manualConnect();
     }, delay);
   }
 
   _onPaired(core) {
     this.core = core;
-    this._manualRetry = 0;
+    this._retry = 0;
     if (this._coreSeenTimer) {
       clearTimeout(this._coreSeenTimer);
       this._coreSeenTimer = null;
@@ -229,7 +353,7 @@ class RoonBridge extends EventEmitter {
       httpPort: Number(t.port) || 0,
       message: "",
     });
-    this.svcStatus.set_status("Connected to DankMaterialShell", false);
+    this.svcStatus.set_status("Connected to Dux Modular Shell", false);
     this.transport.subscribe_zones((resp, body) => this._onZones(resp, body));
     this.emit("paired", core);
   }

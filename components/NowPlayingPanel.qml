@@ -50,11 +50,11 @@ Item {
         source: RoonService.nowPlayingArtUrl(root.artSize > 256 ? 800 : 512)
         MouseArea {
             anchors.fill: parent
-            enabled: RoonService.useDuxRoon && RoonService.hasTrack
+            enabled: RoonService.useLoom && RoonService.hasTrack
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: {
-                const ak = RoonService.duxroonNowPlaying.albumKey;
-                RoonService.openDuxRoon(ak ? { album: ak } : { page: "nowplaying" });
+                const ak = RoonService.loomNowPlaying.albumKey;
+                RoonService.openLoom(ak ? { album: ak } : { page: "nowplaying" });
             }
         }
     }
@@ -124,8 +124,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
                         const z = RoonService.selectedZone ? RoonService.selectedZone.name : "";
-                        const fmt = RoonService.duxroonConnected ? (RoonService.duxroonNowPlaying.format || "") : "";
-                        const q = RoonService.duxroonConnected && RoonService.duxroonSignalPath ? (RoonService.duxroonSignalPath.quality || "") : "";
+                        const fmt = RoonService.loomConnected ? (RoonService.loomNowPlaying.format || "") : "";
+                        const q = RoonService.loomConnected && RoonService.loomSignalPath ? (RoonService.loomSignalPath.quality || "") : "";
                         return [z, fmt, q].filter(s => s !== "").join(" · ");
                     }
                     font.pixelSize: Theme.fontSizeSmall
@@ -134,19 +134,19 @@ Item {
                 }
             }
 
-            // Internal-protocol quick actions when DuxRoon is connected (heart, Listen Later, MUSE presets).
+            // Internal-protocol quick actions when Loom is connected (heart, Listen Later, MUSE presets).
             Flow {
                 x: root.vertical ? (parent.width - width) / 2 : 0
                 width: Math.min(parent.width, implicitWidth)
                 topPadding: Theme.spacingXS
                 spacing: Theme.spacingXS
-                visible: RoonService.duxroonConnected && RoonService.hasTrack
+                visible: RoonService.loomConnected && RoonService.hasTrack
 
                 DIconButton {
                     size: "xs"
                     iconName: "favorite"
                     checkable: true
-                    checked: !!RoonService.duxroonNowPlaying.favorite
+                    checked: !!RoonService.loomNowPlaying.favorite
                     iconFilled: checked
                     iconColor: checked ? root.accentColor : root.mutedColor
                     Accessible.name: checked ? "Remove from favourites" : "Add to favourites"
@@ -155,7 +155,7 @@ Item {
                 DIconButton {
                     size: "xs"
                     iconName: "schedule"
-                    iconColor: RoonService.duxroonNowPlaying.listenLater ? root.accentColor : root.mutedColor
+                    iconColor: RoonService.loomNowPlaying.listenLater ? root.accentColor : root.mutedColor
                     Accessible.name: "Add to Listen Later"
                     onClicked: RoonService.addListenLater()
                 }
@@ -163,21 +163,21 @@ Item {
                     size: "xs"
                     iconName: "tune"
                     checkable: true
-                    checked: !!RoonService.duxroonDsp.enabled
+                    checked: !!RoonService.loomDsp.enabled
                     iconColor: checked ? root.accentColor : root.mutedColor
                     Accessible.name: "MUSE DSP"
                     onClicked: {
-                        if (!RoonService.duxroonDsp.supported)
+                        if (!RoonService.loomDsp.supported)
                             RoonService.loadDsp();
                         else
-                            RoonService.setDspEnabled(!RoonService.duxroonDsp.enabled);
+                            RoonService.setDspEnabled(!RoonService.loomDsp.enabled);
                     }
                 }
                 Repeater {
-                    model: (RoonService.duxroonDsp && RoonService.duxroonDsp.presets) ? RoonService.duxroonDsp.presets : []
+                    model: (RoonService.loomDsp && RoonService.loomDsp.presets) ? RoonService.loomDsp.presets : []
                     delegate: Rectangle {
                         required property var modelData
-                        readonly property bool active: modelData.name === (RoonService.duxroonDsp.activePreset || "")
+                        readonly property bool active: modelData.name === (RoonService.loomDsp.activePreset || "")
                         implicitHeight: 28
                         implicitWidth: presetLabel.implicitWidth + 20
                         radius: height / 2

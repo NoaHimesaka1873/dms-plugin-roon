@@ -1,6 +1,6 @@
-# Roon for DankMaterialShell
+# Roon for Dux Modular Shell
 
-A [DankMaterialShell](https://danklinux.com) plugin that puts [Roon](https://roon.app) on your desktop.
+A [Dux Modular Shell](https://danklinux.com) (DMS) plugin that puts [Roon](https://roon.app) on your desktop.
 
 <p align="center"><img src="screenshots/popout.png" width="420" alt="Roon popout: now playing"></p>
 
@@ -22,7 +22,7 @@ A [DankMaterialShell](https://danklinux.com) plugin that puts [Roon](https://roo
 
 Roon's extension API has no lyrics endpoint. Their web display does get them, though.
 
-With "Lyrics from Roon" on (the default), the Node bridge opens a second WebSocket that registers exactly like Roon's own web display page, publisher and all. It shows up in Roon → Settings → Displays as "DankMaterialShell on \<hostname\>". Roon just believes it.
+With "Lyrics from Roon" on (the default), the Node bridge opens a second WebSocket that registers exactly like Roon's own web display page, publisher and all. It shows up in Roon → Settings → Displays as "Dux Modular Shell on \<hostname\>". Roon just believes it.
 
 Roon pushes synced lyrics for every zone, plus the track's waveform. Lyrics also reach DMS's built-in Media tab through the MPRIS bridge, which writes .lrc files to the cache. The "Enable lyrics" switch in Roon → Settings → Displays is already on for new displays, so no setup is needed. That switch is where you'd turn lyrics off. Turning "Lyrics from Roon" off drops the second connection and the waveform with it.
 
@@ -38,7 +38,7 @@ core, described above.
 
 ## Requirements
 
-- DankMaterialShell ≥ 2.0
+- Dux Modular Shell (DMS) ≥ 2.0
 - Node.js ≥ 20 on `PATH`
 - Roon Server reachable on the LAN (auto-discovery) or via a manual host:port
 
@@ -50,7 +50,7 @@ git clone https://github.com/NoaHimesaka1873/dms-plugin-roon ~/.config/DankMater
 
 1. DMS Settings → Plugins → enable **Roon**.
 2. Add the **Roon** widget to a DankBar section (and/or the desktop widget or dash card).
-3. In Roon: Settings → Extensions → **Enable** next to *DMS Roon*.
+3. In Roon: Settings → Extensions → **Enable** next to *DMS Roon (\<hostname\>)*. Each machine shows up as its own extension. When Loom is connected to the same Core, it approves it for you.
 
 The lyrics connection needs no separate setup.
 
@@ -58,7 +58,7 @@ The lyrics connection needs no separate setup.
 
 DMS Settings → Plugins → Roon:
 
-- **Connection**: "Connection mode" (Auto-discover / Manual host), "Manual host", "Manual port", "Preferred zone", "MPRIS bridge", "Restart bridge", "Re-pair".
+- **Connection**: "Connection mode" (Auto-discover / Manual host), "Manual host", "Manual port", "Preferred zone", "MPRIS bridge", "Restart bridge", "Re-pair". Auto-discover uses the Core address set in Loom when there is one; "Manual host" is for a Core that multicast discovery can't reach (Tailscale, another subnet). Both retry on their own until the Core answers.
 - **Lyrics**: "Lyrics from Roon" (on by default; toggling restarts the bridge).
 - **Now playing**: "Seek bar style" picks between Flat, Wavy (DMS's Material 3 wave) and Spectrum (the track's waveform from Roon, the default). Spectrum falls back to Wavy when there's no waveform, like when "Lyrics from Roon" is off.
 - **Bar widget**: "Size" (Small / Medium / Large / Largest, the same scale as the built-in media widget), "Click opens" (Popout / Roon dash tab), "Fit to title" (shrinks the pill to match, on by default), "Text format", "Bar icon" (None / Note / Roon logo / Album art), "Show when idle", "Scroll action" (Volume / Change track / Nothing), "Scroll volume step". "Sized variants" adds extra "Roon: \<name\>" widgets to the DankBar widget list, each with its own size, so different bars can use different pills. The bar entry's `mediaSize` is honoured too.
@@ -73,12 +73,15 @@ The dash card's options (Album art, Progress bar, Card color) live in the dash's
 cd bridge
 npm install --allow-git=all   # the Roon API packages are git dependencies
 npm run build                 # → ../dist/roon-bridge.cjs
+npm test                      # offline tests against a fake Core on 127.0.0.1
 node ../dist/roon-bridge.cjs --state-dir /tmp/roon-dev --linger 30   # standalone test
 dms ipc call plugins reload roon   # after editing surface QML (bar widget, daemon, launcher, desktop, dash tab and card)
 dms restart                        # after editing services/, components/, assets/ or RoonSettings.qml
 ```
 
 Never run a second copy of the bridge while DMS has one running. It registers as the same Roon extension, and the core kicks the other connection.
+
+`bridge/vendor/node-roon-api` is a patched copy of Roon's node-roon-api (a pair request that comes before registration finishes, reconnecting after a failed first connect, a connect timeout). The patches are listed at the top of its `lib.js` and `transport-websocket.js`.
 
 ## Credits
 

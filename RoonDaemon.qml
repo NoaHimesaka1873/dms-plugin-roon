@@ -41,7 +41,7 @@ PluginComponent {
         }
 
         function onUnauthorizedSeen() {
-            ToastService.showInfo("Roon", "Enable \"DMS Roon\" in Roon → Settings → Extensions");
+            ToastService.showInfo("Roon", "Enable \"" + RoonService.extensionName + "\" in Roon → Settings → Extensions");
         }
     }
 

@@ -20,20 +20,25 @@ Singleton {
     property bool roonInstalled: false
     // Loom, the native Roon remote (github.com/noas-slopware/loom): its backend
     // `loomd` (package loomd) on PATH.
-    property bool duxroonInstalled: false
-    // Live IPC state from loomd (via bridge/src/duxroon.js).
-    property bool duxroonConnected: false
-    property var duxroonNowPlaying: ({})
-    property var duxroonSignalPath: ({})
-    property var duxroonDsp: ({})
-    property var duxroonSearchResults: ({})
-    property int _duxSearchId: 0
-    signal duxroonSearchReady()
+    property bool loomInstalled: false
+    // Live IPC state from loomd (via bridge/src/loom.js).
+    property bool loomConnected: false
+    property string loomZoneId: ""
+    property var loomNowPlaying: ({})
+    property var loomSignalPath: ({})
+    property var loomDsp: ({})
+    property var loomSearchResults: ({})
+    property int _loomSearchId: 0
+    signal loomSearchReady()
     // Which app "Open" uses: "auto" prefers Loom, then Roon in Bottles.
-    readonly property string appChoice: String(setting("roonAppChoice", "auto") || "auto")
-    readonly property bool useDuxRoon: duxroonInstalled && (appChoice === "auto" || appChoice === "loom" || appChoice === "duxroon")
-    readonly property bool roonAppAvailable: useDuxRoon || (roonInstalled && appChoice !== "loom" && appChoice !== "duxroon")
-    readonly property string appName: useDuxRoon ? "Loom" : "Roon"
+    // "duxroon" is the value settings saved before Loom's rename.
+    readonly property string appChoice: {
+        const v = String(setting("roonAppChoice", "auto") || "auto");
+        return v === "duxroon" ? "loom" : v;
+    }
+    readonly property bool useLoom: loomInstalled && (appChoice === "auto" || appChoice === "loom")
+    readonly property bool roonAppAvailable: useLoom || (roonInstalled && appChoice !== "loom")
+    readonly property string appName: useLoom ? "Loom" : "Roon"
     readonly property string defaultAppCommand: bottlesKind === "native" ? "bottles-cli run -p Roon -b Roon" : "flatpak run --command=bottles-cli com.usebottles.bottles run -p Roon -b Roon"
 
     // --- wiring ---------------------------------------------------------------
@@ -57,6 +62,8 @@ Singleton {
     property string coreHost: ""
     property int coreHttpPort: 0
     property string statusMessage: ""
+    // How this machine's bridge shows up in Roon → Settings → Extensions ("DMS Roon (<host>)").
+    property string extensionName: "DMS Roon"
     property bool mprisAvailable: false
     property bool mprisActive: false
     property string lastError: ""
@@ -162,6 +169,15 @@ Singleton {
         function onPluginDataChanged(changedPluginId) {
             if (changedPluginId === root.pluginId)
                 root.reloadSettings();
+        }
+    }
+
+    // SettingsData re-reads plugin_settings.json when the file changes on disk
+    // without PluginService.pluginDataChanged; pick those changes up too.
+    Connections {
+        target: SettingsData
+        function onPluginSettingsChanged() {
+            root.reloadSettings();
         }
     }
 
@@ -356,6 +372,7 @@ Singleton {
             bridgeState = "running";
             bridgePid = msg.pid || 0;
             mprisAvailable = !!msg.mprisAvailable;
+            extensionName = msg.extensionName || "DMS Roon";
             _restartDelay = 1000;
             helloTimer.stop();
             _pushSettings();
@@ -415,25 +432,27 @@ Singleton {
             lyricsByZone = map;
             break;
         }
-        case "duxroon_state": {
-            duxroonConnected = !!msg.connected;
-            if (!duxroonConnected) {
-                duxroonNowPlaying = ({});
-                duxroonSignalPath = ({});
-                duxroonDsp = ({});
+        case "loom_state": {
+            loomConnected = !!msg.connected;
+            if (!loomConnected) {
+                loomZoneId = "";
+                loomNowPlaying = ({});
+                loomSignalPath = ({});
+                loomDsp = ({});
             } else {
-                duxroonNowPlaying = msg.nowPlaying || ({});
-                duxroonSignalPath = msg.signalPath || ({});
-                duxroonDsp = msg.dsp || ({});
-                // Bidirectional active-zone sync: follow DuxRoon's zone switch.
+                loomZoneId = msg.zoneId || "";
+                loomNowPlaying = msg.nowPlaying || ({});
+                loomSignalPath = msg.signalPath || ({});
+                loomDsp = msg.dsp || ({});
+                // Bidirectional active-zone sync: follow Loom's zone switch.
                 if (msg.zoneId && msg.zoneId !== selectedZoneId && zones.some(z => z.zoneId === msg.zoneId))
                     selectZone(msg.zoneId, true);
             }
             break;
         }
-        case "duxroon_search_result": {
-            duxroonSearchResults = msg.results || ({});
-            duxroonSearchReady();
+        case "loom_search_result": {
+            loomSearchResults = msg.results || ({});
+            loomSearchReady();
             break;
         }
         case "error":
@@ -530,7 +549,12 @@ Singleton {
         if (selectedZoneId && zoneById[selectedZoneId]) {
             return;
         }
+        let fromLoom = false;
         let pick = findZoneByName(setting("defaultZoneName", ""));
+        if (!pick && loomConnected && loomZoneId && zoneById[loomZoneId]) {
+            pick = zoneById[loomZoneId];
+            fromLoom = true;
+        }
         if (!pick) {
             const last = PluginService.loadPluginState(pluginId, "lastZoneId", "");
             if (last && zoneById[last])
@@ -538,17 +562,17 @@ Singleton {
         }
         if (!pick)
             pick = zones.find(z => z.state === "playing") || zones[0];
-        selectZone(pick.zoneId);
+        selectZone(pick.zoneId, fromLoom);
     }
 
-    function selectZone(zoneId, fromDuxRoon) {
+    function selectZone(zoneId, fromLoom) {
         if (!zoneId || zoneId === selectedZoneId)
             return;
         selectedZoneId = zoneId;
         queue = [];
         _trackKey = "";
         PluginService.savePluginState(pluginId, "lastZoneId", zoneId);
-        send({ type: "select_zone", zoneId: zoneId, fromDuxRoon: !!fromDuxRoon });
+        send({ type: "select_zone", zoneId: zoneId, fromLoom: !!fromLoom });
         _syncSelected();
     }
 
@@ -842,9 +866,15 @@ Singleton {
     // --- search (launcher session) ------------------------------------------------------
     function search(query, category) {
         searchQuery = query;
+        if (!paired) {
+            searchLoading = false;
+            searchGroups = [];
+            return false;
+        }
         searchLoading = true;
         request({ type: "search", session: "launcher", query: query, category: category || "", limit: 8, zoneId: selectedZoneId }, (ok, data, err) => {
-            if (data && data.query !== searchQuery)
+            // A newer search replaced this one; its own reply updates the results.
+            if (query !== searchQuery || (ok && data && data.superseded))
                 return;
             searchLoading = false;
             searchGroups = ok && data ? (data.groups || []) : [];
@@ -852,6 +882,7 @@ Singleton {
                 bridgeError("Roon search failed", err || "");
             searchResultsReady();
         });
+        return true;
     }
 
     function playRef(ref, mode, cb) {
@@ -892,13 +923,13 @@ Singleton {
         const script = 'if flatpak info com.usebottles.bottles >/dev/null 2>&1; then echo bottles=flatpak; elif command -v bottles-cli >/dev/null 2>&1; then echo bottles=native; else echo bottles=none; fi; ' +
             'for d in "$HOME/.var/app/com.usebottles.bottles/data/bottles/bottles/Roon" "${XDG_DATA_HOME:-$HOME/.local/share}/bottles/bottles/Roon"; do ' +
             'if [ -f "$d/bottle.yml" ] && ls "$d"/drive_c/users/*/AppData/Local/Roon/Application/Roon.exe >/dev/null 2>&1; then echo roon=1; break; fi; done; ' +
-            'if command -v loomd >/dev/null 2>&1 || [ -x "$HOME/.local/bin/loomd" ]; then echo duxroon=1; fi';
+            'if command -v loomd >/dev/null 2>&1 || [ -x "$HOME/.local/bin/loomd" ]; then echo loom=1; fi';
         Proc.runCommand("roon.detectApp", ["sh", "-c", script], (stdout, exitCode) => {
             const out = String(stdout || "");
             const m = out.match(/bottles=(\w+)/);
             bottlesKind = m ? m[1] : "none";
             roonInstalled = out.indexOf("roon=1") !== -1;
-            duxroonInstalled = out.indexOf("duxroon=1") !== -1;
+            loomInstalled = out.indexOf("loom=1") !== -1;
         }, 0, 15000);
     }
 
@@ -910,8 +941,8 @@ Singleton {
     }
 
     function openRoonApp() {
-        if (useDuxRoon)
-            return openDuxRoon();
+        if (useLoom)
+            return openLoom();
         return openRoonDesktop();
     }
 
@@ -936,30 +967,30 @@ Singleton {
         return false;
     }
 
-    function sendDuxRoon(payload) {
-        if (!duxroonConnected && !(payload && payload.cmd === "open"))
+    function sendLoom(payload) {
+        if (!loomConnected && !(payload && payload.cmd === "open"))
             return false;
-        send({ type: "duxroon_cmd", payload: payload });
+        send({ type: "loom_cmd", payload: payload });
         return true;
     }
 
-    function toggleFavorite() { sendDuxRoon({ cmd: "toggleFavorite" }); }
-    function addListenLater() { sendDuxRoon({ cmd: "addListenLater" }); }
-    function loadDsp() { sendDuxRoon({ cmd: "loadDsp" }); }
-    function setDspEnabled(on) { sendDuxRoon({ cmd: "setDspEnabled", enabled: !!on }); }
-    function loadDspPreset(oid) { sendDuxRoon({ cmd: "loadDspPreset", oid: String(oid) }); }
-    function duxroonSearch(query) {
+    function toggleFavorite() { sendLoom({ cmd: "toggleFavorite" }); }
+    function addListenLater() { sendLoom({ cmd: "addListenLater" }); }
+    function loadDsp() { sendLoom({ cmd: "loadDsp" }); }
+    function setDspEnabled(on) { sendLoom({ cmd: "setDspEnabled", enabled: !!on }); }
+    function loadDspPreset(oid) { sendLoom({ cmd: "loadDspPreset", oid: String(oid) }); }
+    function loomSearch(query) {
         const q = String(query || "").trim();
-        if (!duxroonConnected || !q)
+        if (!loomConnected || !q)
             return;
-        sendDuxRoon({ cmd: "search", id: ++_duxSearchId, query: q });
+        sendLoom({ cmd: "search", id: ++_loomSearchId, query: q });
     }
 
     // Everything goes through loomd: it raises the running Loom frontend (whichever one
     // is installed) or starts one. The bridge starts loomd first if it isn't up yet.
     // On niri, also focus the frontend's window by app-id.
     readonly property var loomAppIds: ["codes.noa.Loom", "codes.noa.LoomKirigami", "codes.noa.LoomGtk"]
-    function openDuxRoon(opts) {
+    function openLoom(opts) {
         opts = opts || ({});
         let focused = false;
         try {
@@ -976,7 +1007,7 @@ Singleton {
         const payload = Object.assign({ cmd: "open", raise: true }, opts);
         if (!payload.zone && selectedZoneId)
             payload.zone = selectedZoneId;
-        sendDuxRoon(payload);
+        sendLoom(payload);
         return focused;
     }
 

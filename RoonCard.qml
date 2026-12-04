@@ -88,11 +88,11 @@ DashCardComponent {
             source: root.showArtwork ? RoonService.nowPlayingArtUrl(256) : ""
             MouseArea {
                 anchors.fill: parent
-                enabled: RoonService.useDuxRoon && root.hasTrack
+                enabled: RoonService.useLoom && root.hasTrack
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    const ak = RoonService.duxroonNowPlaying.albumKey;
-                    RoonService.openDuxRoon(ak ? { album: ak } : { page: "nowplaying" });
+                    const ak = RoonService.loomNowPlaying.albumKey;
+                    RoonService.openLoom(ak ? { album: ak } : { page: "nowplaying" });
                 }
             }
         }

@@ -9,18 +9,19 @@ const { RoonBridge } = require("./roon");
 const { BrowseSessions } = require("./browse");
 const { MprisBridge } = require("./mpris");
 const { RoonDisplay, LyricsStore } = require("./lyrics");
-const { DuxRoonClient, readDuxRoonManualHost } = require("./duxroon");
+const { LoomClient, readLoomManualHost } = require("./loom");
+const { hostExtensionId, hostDisplayName } = require("./identity");
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 function usage() {
   return [
-    "roon-bridge: Roon sidecar for the DankMaterialShell Roon plugin",
+    "roon-bridge: Roon sidecar for the Dux Modular Shell (DMS) Roon plugin",
     "",
     "  --state-dir <dir>      where roon-state.json (pairing token) and bridge.pid live",
     "  --cache-dir <dir>      where lyric sidecars go (default $XDG_CACHE_HOME/DankMaterialShell/plugins/roon)",
     "  --display-zone         host a Roon display so the core sends lyrics",
-    "  --extension-id <id>    Roon extension id (default codes.noa.dms-roon)",
+    "  --extension-id <id>    Roon extension id (default codes.noa.dms-roon.<host>)",
     "  --host <host>          connect directly instead of SOOD discovery",
     "  --port <port>          websocket port for --host (default 9330)",
     "  --linger <seconds>     keep running this long after stdin closes (dev)",
@@ -35,14 +36,15 @@ function parseArgs(argv) {
     stateDir: "",
     cacheDir: "",
     displayZone: false,
-    extensionId: "codes.noa.dms-roon",
-    displayName: "DMS Roon",
+    extensionId: hostExtensionId(os.hostname()),
+    displayName: hostDisplayName(os.hostname()),
     displayVersion: VERSION,
     publisher: "Noa Himesaka",
     email: "himesaka@noa.codes",
     website: "https://github.com/NoaHimesaka1873/dms-plugin-roon",
     mode: "discovery",
     host: "",
+    loomHost: "",
     port: 9330,
     linger: 0,
   };
@@ -125,14 +127,8 @@ function otherBridgeRunning(pidFile) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  // Share Loom's manual Core IP/hostname (e.g. Tailscale) when DMS is in discovery mode.
-  if (opts.mode === "discovery" && !opts.host) {
-    const sharedHost = readDuxRoonManualHost();
-    if (sharedHost) {
-      opts.host = sharedHost;
-      opts.mode = "manual";
-    }
-  }
+  // The Core address saved in Loom; manual mode's own host wins over it.
+  opts.loomHost = readLoomManualHost();
   fs.mkdirSync(opts.stateDir, { recursive: true });
   const pidFile = path.join(opts.stateDir, "bridge.pid");
 
@@ -142,7 +138,7 @@ function main() {
 
   const other = otherBridgeRunning(pidFile);
   if (other) {
-    proto.send({ type: "hello", version: VERSION, pid: process.pid, mprisAvailable: false });
+    proto.send({ type: "hello", version: VERSION, pid: process.pid, mprisAvailable: false, extensionId: opts.extensionId, extensionName: opts.displayName });
     proto.send({ type: "status", state: "disconnected", coreName: "", coreId: "", host: "", httpPort: 0, message: `another bridge is running (pid ${other})` });
     process.exit(3);
   }
@@ -153,15 +149,18 @@ function main() {
   const lyrics = new LyricsStore(opts.cacheDir, log);
   const mpris = new MprisBridge(bridge, log);
   const display = opts.displayZone ? new RoonDisplay({ stateDir: opts.stateDir, log }) : null;
-  const duxroon = new DuxRoonClient(log);
-  duxroon.on("state", (st) => proto.send({ type: "duxroon_state", connected: true, ...st }));
-  duxroon.on("disconnected", () => proto.send({ type: "duxroon_state", connected: false }));
-  duxroon.on("searchResult", (res) => proto.send({ type: "duxroon_search_result", id: res.id, results: res.results }));
+  const loom = new LoomClient(log);
+  loom.on("state", (st) => {
+    proto.send({ type: "loom_state", connected: true, ...st });
+    if (typeof st.manualCoreHost === "string") bridge.setLoomHost(st.manualCoreHost);
+  });
+  loom.on("disconnected", () => proto.send({ type: "loom_state", connected: false }));
+  loom.on("searchResult", (res) => proto.send({ type: "loom_search_result", id: res.id, results: res.results }));
   let mprisWanted = false;
   let queueWanted = false;
   let queueMax = 50;
 
-  proto.send({ type: "hello", version: VERSION, pid: process.pid, mprisAvailable: mpris.available });
+  proto.send({ type: "hello", version: VERSION, pid: process.pid, mprisAvailable: mpris.available, extensionId: opts.extensionId, extensionName: opts.displayName });
 
   bridge.on("status", (s) => proto.send({ type: "status", ...s }));
   bridge.on("zones", (zones) => {
@@ -249,11 +248,10 @@ function main() {
       if (queueWanted && bridge.selectedZoneId && bridge.transport && bridge.queueZoneId !== bridge.selectedZoneId) {
         bridge.subscribeQueue(bridge.selectedZoneId, queueMax);
       }
-      if (!m.fromDuxRoon && bridge.selectedZoneId)
-        duxroon.send({ cmd: "setZone", zoneId: bridge.selectedZoneId });
+      if (!m.fromLoom && bridge.selectedZoneId) loom.send({ cmd: "setZone", zoneId: bridge.selectedZoneId });
       return { selectedZoneId: bridge.selectedZoneId };
     },
-    duxroon_cmd: (m) => ({ ok: duxroon.send(m.payload || {}) }),
+    loom_cmd: (m) => ({ ok: loom.send(m.payload || {}) }),
     control: (m) => bridge.control(m.zoneId || bridge.selectedZoneId, m.action),
     seek: (m) => bridge.seek(m.zoneId || bridge.selectedZoneId, m.how, m.seconds),
     volume: (m) => bridge.volume(m.outputId, m.how, m.value),
@@ -341,7 +339,7 @@ function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     try {
-      duxroon.stop();
+      loom.stop();
       mpris.disable();
       if (display) display.stop();
       bridge.stop();
@@ -367,7 +365,7 @@ function main() {
   });
 
   bridge.start();
-  duxroon.start();
+  loom.start();
 }
 
 main();

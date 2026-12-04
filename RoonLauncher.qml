@@ -24,11 +24,14 @@ QtObject {
         onTriggered: {
             if (root.pendingQuery === root.lastSentQuery)
                 return;
+            // Nothing to search until the Core pairs us; onCoreConnected sends it then.
+            if (root.pendingQuery && !RoonService.paired)
+                return;
             root.lastSentQuery = root.pendingQuery;
             if (root.pendingQuery) {
                 RoonService.search(root.pendingQuery, root.currentCategory);
-                if (RoonService.duxroonConnected)
-                    RoonService.duxroonSearch(root.pendingQuery);
+                if (RoonService.loomConnected)
+                    RoonService.loomSearch(root.pendingQuery);
             }
         }
     }
@@ -40,7 +43,12 @@ QtObject {
             root.requestUpdate();
         }
 
-        function onDuxroonSearchReady() {
+        function onCoreConnected() {
+            root.searchDebounce.restart();
+            root.requestUpdate();
+        }
+
+        function onLoomSearchReady() {
             root.requestUpdate();
         }
 
@@ -107,7 +115,7 @@ QtObject {
         const zone = RoonService.selectedZone;
         if (!RoonService.paired) {
             items.push({
-                name: RoonService.connectionState === "unauthorized" ? "Enable DMS Roon in Roon → Settings → Extensions" : "Roon is not connected",
+                name: RoonService.connectionState === "unauthorized" ? "Enable " + RoonService.extensionName + " in Roon → Settings → Extensions" : "Roon is not connected",
                 icon: "material:cloud_off",
                 comment: RoonService.statusMessage,
                 action: RoonService.connectionState === "unauthorized" ? (RoonService.roonInstalled ? "roon-cmd:open-roon" : "none")
@@ -139,8 +147,8 @@ QtObject {
         items.push({ name: "Next track", icon: "material:skip_next", comment: "", action: "roon-cmd:next", categories: ["Roon"], _preScored: 980 });
         items.push({ name: "Previous track", icon: "material:skip_previous", comment: "", action: "roon-cmd:previous", categories: ["Roon"], _preScored: 970 });
         items.push({ name: "Browse library", icon: "material:library_music", comment: "Open the Roon library browser", action: "roon-cmd:browse", categories: ["Roon"], _preScored: 965 });
-        if (RoonService.duxroonConnected && RoonService.hasTrack) {
-            const fav = !!RoonService.duxroonNowPlaying.favorite;
+        if (RoonService.loomConnected && RoonService.hasTrack) {
+            const fav = !!RoonService.loomNowPlaying.favorite;
             items.push({ name: fav ? "Remove from favourites" : "Add to favourites", icon: "material:favorite", comment: RoonService.title, action: "roon-cmd:favorite", categories: ["Now Playing"], _preScored: 963 });
             items.push({ name: "Add to Listen Later", icon: "material:schedule", comment: RoonService.title, action: "roon-cmd:listen-later", categories: ["Now Playing"], _preScored: 962 });
         }
@@ -184,25 +192,25 @@ QtObject {
         }
         const items = [];
         let rank = 1000;
-        if (RoonService.useDuxRoon) {
+        if (RoonService.useLoom) {
             items.push({
                 name: "Search \"" + q + "\" in Loom",
                 icon: "material:open_in_new",
                 comment: "Open Loom Unified Search",
-                action: "dux-search:" + q,
+                action: "loom-search:" + q,
                 categories: ["Loom"],
                 keywords: [q],
                 _preScored: rank--
             });
         }
-        if (RoonService.duxroonConnected && RoonService.duxroonSearchResults && RoonService.duxroonSearchResults.query === q) {
-            const sr = RoonService.duxroonSearchResults;
+        if (RoonService.loomConnected && RoonService.loomSearchResults && RoonService.loomSearchResults.terms === q) {
+            const sr = RoonService.loomSearchResults;
             for (const a of (sr.albums || []).slice(0, 4)) {
                 items.push({
                     name: a.title || "",
                     icon: "material:album",
                     comment: (a.artist ? a.artist + " · " : "") + "Album · Open in Loom",
-                    action: "dux-album:" + a.key,
+                    action: "loom-album:" + a.key,
                     categories: ["Albums"],
                     keywords: [q],
                     _preScored: rank--
@@ -213,7 +221,7 @@ QtObject {
                     name: p.title || p.name || "",
                     icon: "material:person",
                     comment: "Artist · Open in Loom",
-                    action: "dux-artist:" + p.key,
+                    action: "loom-artist:" + p.key,
                     categories: ["Artists"],
                     keywords: [q],
                     _preScored: rank--
@@ -297,16 +305,16 @@ QtObject {
             runCommand(item.action.substring(9));
             return;
         }
-        if (item.action.startsWith("dux-search:")) {
-            RoonService.openDuxRoon({ search: item.action.substring(11) });
+        if (item.action.startsWith("loom-search:")) {
+            RoonService.openLoom({ search: item.action.substring(12) });
             return;
         }
-        if (item.action.startsWith("dux-album:")) {
-            RoonService.openDuxRoon({ album: item.action.substring(10) });
+        if (item.action.startsWith("loom-album:")) {
+            RoonService.openLoom({ album: item.action.substring(11) });
             return;
         }
-        if (item.action.startsWith("dux-artist:")) {
-            RoonService.openDuxRoon({ artist: item.action.substring(11) });
+        if (item.action.startsWith("loom-artist:")) {
+            RoonService.openLoom({ artist: item.action.substring(12) });
             return;
         }
         if (item.action.startsWith("roon-zone:")) {

@@ -5,7 +5,8 @@ const os = require("node:os");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const EventEmitter = require("node:events");
-const RoonApi = require("node-roon-api");
+// Patched copy of node-roon-api, see vendor/node-roon-api/lib.js for what changed.
+const RoonApi = require("../vendor/node-roon-api");
 const RoonApiTransport = require("node-roon-api-transport");
 const RoonApiImage = require("node-roon-api-image");
 
@@ -50,7 +51,7 @@ class RoonDisplay extends EventEmitter {
     this.stateFile = path.join(stateDir, "display-state.json");
     this.display = {
       display_key: loadDisplayKey(stateDir),
-      auto_name: "DankMaterialShell on " + os.hostname(),
+      auto_name: "Dux Modular Shell on " + os.hostname(),
       active_zone_id: null,
     };
     this.host = "";
@@ -109,6 +110,8 @@ class RoonDisplay extends EventEmitter {
     if (!host || !port) return;
     if (!this._stopped && host === this.host && Number(port) === this.port) return;
     this.stop();
+    // Possibly another core than the last one: pair with whichever registers us now.
+    this.roon.forget_paired_core();
     this._stopped = false;
     this.host = host;
     this.port = Number(port);

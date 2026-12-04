@@ -7,7 +7,12 @@ const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
 
-// loomd's IPC v1 socket (docs/ipc-protocol.md in noas-slopware/loom).
+const RECONNECT_MS = 3000;
+const SPAWN_EVERY_MS = 30000;
+const SPAWN_SETTLE_MS = 600;
+
+// loomd's IPC v1 socket (docs/ipc-protocol.md in noas-slopware/loom): LOOM_DAEMON_SOCKET
+// (a bare name lives in /tmp), else /tmp/codes.noa.Loomd-<uid>.
 function socketPath() {
   const env = (process.env.LOOM_DAEMON_SOCKET || "").trim();
   if (env) return env.startsWith("/") ? env : `/tmp/${env}`;
@@ -31,38 +36,47 @@ function findLoomd() {
   return null;
 }
 
-// Read Loom's saved manual Core IP/hostname (for Tailscale / routed subnets)
-// so setting it once in Loom works for DMS Roon too.
-function readDuxRoonManualHost() {
-  const configHome = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
-  const confs = [path.join(configHome, "noa.codes", "Loom.conf")];
-  let text = "";
-  for (const conf of confs) {
-    try {
-      text = fs.readFileSync(conf, "utf8");
-      break;
-    } catch {
-      /* try next */
-    }
-  }
-  if (!text) return "";
-  let inCore = false;
+// One value from a QSettings INI file ("[section]" then "key=value"; QSettings
+// quotes values with special characters).
+function iniValue(text, section, key) {
+  let inSection = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (line.startsWith("[")) {
-      inCore = line.toLowerCase() === "[core]";
+      inSection = line.toLowerCase() === `[${section}]`;
       continue;
     }
-    if (!inCore) continue;
+    if (!inSection) continue;
     const eq = line.indexOf("=");
-    if (eq > 0 && line.slice(0, eq).trim() === "manualHost") {
-      return line.slice(eq + 1).trim();
-    }
+    if (eq <= 0 || line.slice(0, eq).trim() !== key) continue;
+    let value = line.slice(eq + 1).trim();
+    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1).replace(/\\(.)/g, "$1");
+    return value;
   }
   return "";
 }
 
-class DuxRoonClient extends EventEmitter {
+// The Core address saved in Loom (core/manualHost), for a Core that multicast
+// discovery can't find (Tailscale, routed subnets), so setting it once in Loom
+// works here too. loomd reads Loom.conf; a setup that still has only the file
+// from before the rename (DuxRoon.conf) is read the way loomd migrates it.
+function readLoomManualHost() {
+  const configHome = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+  for (const name of ["Loom.conf", "DuxRoon.conf"]) {
+    let text;
+    try {
+      text = fs.readFileSync(path.join(configHome, "noa.codes", name), "utf8");
+    } catch {
+      continue;
+    }
+    return iniValue(text, "core", "manualHost");
+  }
+  return "";
+}
+
+// Client for loomd's `mini` subscription (the DMS bridge role). Emits:
+// connected, state (loomd's mini state), searchResult, disconnected.
+class LoomClient extends EventEmitter {
   constructor(log) {
     super();
     this.log = log || (() => {});
@@ -77,14 +91,17 @@ class DuxRoonClient extends EventEmitter {
     this._pendingOpen = null;
   }
 
-  _maybeSpawnBackend() {
+  // Start loomd when its socket isn't there or nobody answers on it (a stale
+  // socket from a loomd that died), at most every SPAWN_EVERY_MS.
+  _maybeSpawnLoomd() {
     const now = Date.now();
-    if (now - this._lastSpawn < 30000) return false;
+    if (now - this._lastSpawn < SPAWN_EVERY_MS) return false;
     const bin = findLoomd();
     if (!bin) return false;
     this._lastSpawn = now;
     try {
       const child = spawn(bin, [], { detached: true, stdio: "ignore" });
+      child.on("error", (e) => this.log("warn", `failed to launch loomd: ${e.message}`));
       child.unref();
       this.log("info", `launched loomd: ${bin}`);
       return true;
@@ -106,12 +123,9 @@ class DuxRoonClient extends EventEmitter {
       this._timer = null;
     }
     if (this.sock) {
-      try {
-        this.sock.destroy();
-      } catch {
-        /* ignore */
-      }
+      const sock = this.sock;
       this.sock = null;
+      sock.destroy();
     }
     if (this.connected) {
       this.connected = false;
@@ -125,49 +139,31 @@ class DuxRoonClient extends EventEmitter {
       // loomd opens a frontend itself when none is connected; start it first.
       this._pendingOpen = obj;
       if (!this.sock && !this._stopped) {
-        if (this._timer) {
-          clearTimeout(this._timer);
-          this._timer = null;
-        }
         this._lastSpawn = 0;
-        this._connect();
+        this._retryIn(0);
       }
       return true;
     }
     if (!this.connected || !this.sock || this.sock.destroyed) return false;
-    try {
-      this.sock.write(JSON.stringify(obj) + "\n");
-      return true;
-    } catch {
-      return false;
-    }
+    this.sock.write(JSON.stringify(obj) + "\n");
+    return true;
   }
 
-  _schedule() {
-    if (this._stopped || this._timer) return;
+  _retryIn(ms) {
+    if (this._stopped) return;
+    if (this._timer) clearTimeout(this._timer);
     this._timer = setTimeout(() => {
       this._timer = null;
       this._connect();
-    }, 3000);
-    if (this._timer.unref) this._timer.unref();
+    }, ms);
+    this._timer.unref();
   }
 
   _connect() {
     if (this._stopped || this.sock) return;
     const sp = socketPath();
     if (!fs.existsSync(sp)) {
-      if (this._maybeSpawnBackend()) {
-        // Give the freshly launched loomd ~600ms to bind its socket.
-        if (!this._timer) {
-          this._timer = setTimeout(() => {
-            this._timer = null;
-            this._connect();
-          }, 600);
-          if (this._timer.unref) this._timer.unref();
-        }
-        return;
-      }
-      this._schedule();
+      this._retryIn(this._maybeSpawnLoomd() ? SPAWN_SETTLE_MS : RECONNECT_MS);
       return;
     }
     const sock = net.createConnection(sp);
@@ -191,31 +187,34 @@ class DuxRoonClient extends EventEmitter {
         const line = this._buf.slice(0, nl).trim();
         this._buf = this._buf.slice(nl + 1);
         if (!line) continue;
+        let msg;
         try {
-          const msg = JSON.parse(line);
-          if (msg.event === "state") {
-            this.state = msg;
-            this.emit("state", msg);
-          } else if (msg.event === "searchResult") {
-            this.emit("searchResult", msg);
-          }
+          msg = JSON.parse(line);
         } catch {
-          /* ignore malformed line */
+          continue; // not a line of the protocol
+        }
+        if (msg.event === "state") {
+          this.state = msg;
+          this.emit("state", msg);
+        } else if (msg.event === "searchResult") {
+          this.emit("searchResult", msg);
         }
       }
     });
-    const onDone = () => {
+    let refused = false;
+    sock.on("error", (e) => {
+      refused = !!e && (e.code === "ECONNREFUSED" || e.code === "ENOENT");
+    });
+    sock.on("close", () => {
       if (this.sock !== sock) return;
       this.sock = null;
       const was = this.connected;
       this.connected = false;
       this.state = null;
       if (was) this.emit("disconnected");
-      this._schedule();
-    };
-    sock.on("error", onDone);
-    sock.on("close", onDone);
+      this._retryIn(refused && this._maybeSpawnLoomd() ? SPAWN_SETTLE_MS : RECONNECT_MS);
+    });
   }
 }
 
-module.exports = { DuxRoonClient, readDuxRoonManualHost, socketPath };
+module.exports = { LoomClient, readLoomManualHost, socketPath };

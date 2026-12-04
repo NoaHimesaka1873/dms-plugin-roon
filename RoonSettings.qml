@@ -38,12 +38,12 @@ PluginSettings {
             if (s === "paired")
                 return "Connected to " + RoonService.coreName + " (" + RoonService.coreHost + ":" + RoonService.coreHttpPort + ")";
             if (s === "unauthorized")
-                return "Found " + RoonService.coreName + ". Enable \"DMS Roon\" in Roon → Settings → Extensions.";
+                return "Found " + RoonService.coreName + ". Enable \"" + RoonService.extensionName + "\" in Roon → Settings → Extensions.";
             if (s === "discovering")
-                return "Looking for Roon Server…";
+                return RoonService.statusMessage || "Looking for Roon Server…";
             if (RoonService.bridgeState === "crashed")
                 return "Bridge crashed. Check the shell log.";
-            return "Disconnected";
+            return RoonService.statusMessage || "Disconnected";
         }
         font.pixelSize: Theme.fontSizeSmall
         color: RoonService.connectionState === "paired" ? Theme.primary : Theme.surfaceVariantText
@@ -69,7 +69,7 @@ PluginSettings {
     SelectionSetting {
         settingKey: "connectionMode"
         label: "Connection mode"
-        description: "Discovery finds Roon Server on the LAN; manual connects to a host directly"
+        description: "Auto-discover finds Roon Server on the local network, or uses the Core address set in Loom. Manual connects to the host below, for a Core that discovery can't reach (Tailscale, another subnet)"
         options: [
             { label: "Auto-discover", value: "discovery" },
             { label: "Manual host", value: "manual" }
@@ -80,7 +80,7 @@ PluginSettings {
     StringSetting {
         settingKey: "manualHost"
         label: "Manual host"
-        description: "Roon Server IP or hostname (manual mode only)"
+        description: "Roon Server IP or hostname, host:port works too (manual mode only)"
         placeholder: "192.168.0.10"
         defaultValue: ""
     }
@@ -404,9 +404,9 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: {
-            if (RoonService.useDuxRoon)
+            if (RoonService.useLoom)
                 return "Loom found. \"Open\" brings it up on the zone selected here.";
-            if (RoonService.appChoice === "loom" || RoonService.appChoice === "duxroon")
+            if (RoonService.appChoice === "loom")
                 return "Loom isn't installed (no loomd), so \"Open\" is hidden.";
             if (RoonService.roonInstalled)
                 return "Roon desktop app found in Bottles" + (RoonService.bottlesKind === "flatpak" ? " (Flatpak)" : "") + ". \"Open in Roon\" focuses or launches it.";
@@ -430,7 +430,7 @@ PluginSettings {
         }
 
         DButton {
-            visible: !RoonService.useDuxRoon && RoonService.bottlesKind !== "none" && !RoonService.roonInstalled
+            visible: !RoonService.useLoom && RoonService.bottlesKind !== "none" && !RoonService.roonInstalled
             text: "Set up Roon in Bottles"
             iconName: "download"
             onClicked: RoonService.installRoonApp()

@@ -27,6 +27,7 @@ const cacheHome = process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"
 const stateFile = path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "state.json");
 const loomStateFiles = [
   path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "loom-state.json"),
+  // The file name Loom used before its rename.
   path.join(cacheHome, "DankMaterialShell", "plugins", "roon", "lyrics", "duxroon-state.json"),
 ];
 
@@ -62,7 +63,7 @@ function readState() {
   return state;
 }
 
-function lookupDuxRoon(track) {
+function lookupLoom(track) {
   for (const file of loomStateFiles) {
     let st;
     try {
@@ -81,8 +82,8 @@ function lookupDuxRoon(track) {
 }
 
 function lookup(track) {
-  const fromDux = lookupDuxRoon(track);
-  if (fromDux) return fromDux;
+  const fromLoom = lookupLoom(track);
+  if (fromLoom) return fromLoom;
   const state = readState();
   if (!state) return { error: "Roon bridge not running" };
   const zone = Object.values(state.zones || {}).find((z) => matches(track, z));

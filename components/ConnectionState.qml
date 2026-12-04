@@ -24,7 +24,7 @@ Item {
         if (crashed)
             return "Roon bridge is not running";
         if (state_ === "unauthorized")
-            return "Enable DMS Roon in Roon";
+            return "Enable " + RoonService.extensionName + " in Roon";
         if (state_ === "discovering" || state_ === "starting")
             return "Looking for Roon Server…";
         return "Roon Server is offline";
@@ -34,12 +34,12 @@ Item {
         if (crashed)
             return "Check the shell log, then restart the bridge.";
         if (state_ === "unauthorized")
-            return RoonService.useDuxRoon
-                ? "Found " + RoonService.coreName + ". Open Loom to auto-approve \"DMS Roon\"."
-                : "Found " + RoonService.coreName + ". Open Roon → Settings → Extensions and press Enable next to \"DMS Roon\".";
+            return RoonService.useLoom
+                ? "Found " + RoonService.coreName + ". Open Loom to auto-approve \"" + RoonService.extensionName + "\"."
+                : "Found " + RoonService.coreName + ". Open Roon → Settings → Extensions and press Enable next to \"" + RoonService.extensionName + "\".";
         if (state_ === "discovering" || state_ === "starting")
-            return "Waiting for a Roon Server on the local network.";
-        return "Retrying automatically. Start Roon Server, or check the manual host in the plugin settings.";
+            return RoonService.statusMessage || "Waiting for a Roon Server on the local network.";
+        return RoonService.statusMessage || "Retrying automatically. Start Roon Server, or check the manual host in the plugin settings.";
     }
 
     Column {
@@ -78,10 +78,10 @@ Item {
             spacing: Theme.spacingS
 
             DButton {
-                visible: root.state_ === "unauthorized" && (RoonService.useDuxRoon || RoonService.roonInstalled)
-                text: RoonService.useDuxRoon ? "Open Loom" : "Open Roon"
+                visible: root.state_ === "unauthorized" && (RoonService.useLoom || RoonService.roonInstalled)
+                text: RoonService.useLoom ? "Open Loom" : "Open Roon"
                 iconName: "open_in_new"
-                onClicked: RoonService.useDuxRoon ? RoonService.openDuxRoon({ page: "settings" }) : RoonService.openRoonDesktop()
+                onClicked: RoonService.useLoom ? RoonService.openLoom({ page: "settings" }) : RoonService.openRoonDesktop()
             }
 
             DButton {

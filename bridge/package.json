@@ -1,13 +1,15 @@
 {
   "name": "dms-roon-bridge",
   "private": true,
-  "version": "0.2.0",
-  "description": "Roon sidecar for the DankMaterialShell Roon plugin",
+  "version": "0.3.0",
+  "description": "Roon sidecar for the Dux Modular Shell (DMS) Roon plugin",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "node src/index.js --state-dir /tmp/roon-dev --linger 5"
+    "dev": "node src/index.js --state-dir /tmp/roon-dev --linger 5",
+    "test": "node --test test/bridge.test.js",
+    "test:netns": "unshare -rn sh -c 'ip link set lo up && exec node --test test/bridge.test.js'"
   },
   "dependencies": {
     "node-roon-api": "github:roonlabs/node-roon-api",
