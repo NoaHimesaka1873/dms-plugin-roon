@@ -91,7 +91,7 @@ DashCardComponent {
                 enabled: RoonService.useLoom && root.hasTrack
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    const ak = RoonService.loomNowPlaying.albumKey;
+                    const ak = RoonService.loomSameZone ? RoonService.loomNowPlaying.albumKey : "";
                     RoonService.openLoom(ak ? { album: ak } : { page: "nowplaying" });
                 }
             }

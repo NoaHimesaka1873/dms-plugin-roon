@@ -98,7 +98,7 @@ Item {
 
                 StyledText {
                     id: valueLabel
-                    text: root.incremental ? "" : root.fmt(slider.isDragging ? slider.value * root.step : root.volume.value)
+                    text: !root.hasVolume || root.incremental ? "" : root.fmt(slider.isDragging ? slider.value * root.step : root.volume.value)
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceText
                 }

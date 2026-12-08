@@ -147,7 +147,8 @@ QtObject {
         items.push({ name: "Next track", icon: "material:skip_next", comment: "", action: "roon-cmd:next", categories: ["Roon"], _preScored: 980 });
         items.push({ name: "Previous track", icon: "material:skip_previous", comment: "", action: "roon-cmd:previous", categories: ["Roon"], _preScored: 970 });
         items.push({ name: "Browse library", icon: "material:library_music", comment: "Open the Roon library browser", action: "roon-cmd:browse", categories: ["Roon"], _preScored: 965 });
-        if (RoonService.loomConnected && RoonService.hasTrack) {
+        // Loom acts on its own zone's track: offer these only while that is the zone shown here.
+        if (RoonService.loomSameZone && RoonService.hasTrack) {
             const fav = !!RoonService.loomNowPlaying.favorite;
             items.push({ name: fav ? "Remove from favourites" : "Add to favourites", icon: "material:favorite", comment: RoonService.title, action: "roon-cmd:favorite", categories: ["Now Playing"], _preScored: 963 });
             items.push({ name: "Add to Listen Later", icon: "material:schedule", comment: RoonService.title, action: "roon-cmd:listen-later", categories: ["Now Playing"], _preScored: 962 });

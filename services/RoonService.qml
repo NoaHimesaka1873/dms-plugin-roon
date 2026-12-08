@@ -99,8 +99,13 @@ Singleton {
     readonly property bool isPlaying: state === "playing" || state === "loading"
     readonly property string title: nowPlaying?.title ?? ""
     readonly property string rawArtist: nowPlaying?.artist ?? ""
-    readonly property string artist: formatArtists(rawArtist)
-    readonly property string album: nowPlaying?.album ?? ""
+    // While Loom follows the same zone, its names win: they follow Roon's name language setting (桃寝ちのい, not the
+    // romanized "chinoi momone" the extension API reports), as Loom and Roon's own apps show them.
+    readonly property bool loomSameZone: loomConnected && loomZoneId !== "" && loomZoneId === selectedZoneId
+    readonly property var loomArtists: loomSameZone && Array.isArray(loomNowPlaying.mainPerformers)
+        ? loomNowPlaying.mainPerformers.map(p => p && p.name ? p.name : "").filter(n => n.length > 0) : []
+    readonly property string artist: loomArtists.length > 0 ? loomArtists.join(", ") : formatArtists(rawArtist)
+    readonly property string album: loomSameZone && loomNowPlaying.albumTitle ? loomNowPlaying.albumTitle : (nowPlaying?.album ?? "")
     readonly property string imageKey: nowPlaying?.imageKey ?? ""
     readonly property int length: nowPlaying?.length ?? 0
     readonly property bool canPlay: selectedZone?.isPlayAllowed ?? false
