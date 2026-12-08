@@ -107,6 +107,12 @@ class MprisBridge {
     }
   }
 
+  // Loom's mini state (loomd), or null when Loom is gone: its names for the same zone.
+  setLoomState(st) {
+    this._loom = st || null;
+    this.update();
+  }
+
   update() {
     const p = this.player;
     if (!p) return;
@@ -157,12 +163,18 @@ class MprisBridge {
     }
     if (np) {
       const trackId = crypto.createHash("sha1").update(`${z.zoneId}|${np.imageKey}|${np.title}|${np.artist}`).digest("hex").slice(0, 16);
+      // While Loom follows this zone, its names win: Roon's name language (高木さん, not the extension API's romanized
+      // "Takagi-san"), as Loom and the plugin's own surfaces show them.
+      const ls = this._loom;
+      const loomNp = ls && ls.zoneId === z.zoneId && ls.nowPlaying ? ls.nowPlaying : null;
+      const loomArtists = loomNp && Array.isArray(loomNp.mainPerformers)
+        ? loomNp.mainPerformers.map((x) => (x && x.name) || "").filter((n) => n.length > 0) : [];
       const meta = {
         "mpris:trackid": p.objectPath("track/" + trackId),
         "mpris:length": Math.round((np.length || 0) * 1e6),
         "xesam:title": np.title,
-        "xesam:album": np.album,
-        "xesam:artist": np.artist ? np.artist.split(" / ") : [],
+        "xesam:album": loomNp && loomNp.albumTitle ? loomNp.albumTitle : np.album,
+        "xesam:artist": loomArtists.length > 0 ? loomArtists : (np.artist ? np.artist.split(" / ") : []),
       };
       const art = this.bridge.artUrl(np.imageKey, 600);
       if (art) meta["mpris:artUrl"] = art;

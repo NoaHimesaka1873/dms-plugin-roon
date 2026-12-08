@@ -152,9 +152,13 @@ function main() {
   const loom = new LoomClient(log);
   loom.on("state", (st) => {
     proto.send({ type: "loom_state", connected: true, ...st });
+    mpris.setLoomState(st);
     if (typeof st.manualCoreHost === "string") bridge.setLoomHost(st.manualCoreHost);
   });
-  loom.on("disconnected", () => proto.send({ type: "loom_state", connected: false }));
+  loom.on("disconnected", () => {
+    proto.send({ type: "loom_state", connected: false });
+    mpris.setLoomState(null);
+  });
   loom.on("searchResult", (res) => proto.send({ type: "loom_search_result", id: res.id, results: res.results }));
   let mprisWanted = false;
   let queueWanted = false;
