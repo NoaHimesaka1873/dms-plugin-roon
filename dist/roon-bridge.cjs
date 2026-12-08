@@ -61,9 +61,9 @@ var require_protocol = __commonJS({
   }
 });
 
-// node_modules/ws/lib/constants.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/constants.js
 var require_constants = __commonJS({
-  "node_modules/ws/lib/constants.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/constants.js"(exports2, module2) {
     "use strict";
     var BINARY_TYPES = ["nodebuffer", "arraybuffer", "fragments"];
     var hasBlob = typeof Blob !== "undefined";
@@ -84,9 +84,9 @@ var require_constants = __commonJS({
   }
 });
 
-// node_modules/ws/lib/buffer-util.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/buffer-util.js
 var require_buffer_util = __commonJS({
-  "node_modules/ws/lib/buffer-util.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/buffer-util.js"(exports2, module2) {
     "use strict";
     var { EMPTY_BUFFER } = require_constants();
     var FastBuffer = Buffer[Symbol.species];
@@ -164,9 +164,9 @@ var require_buffer_util = __commonJS({
   }
 });
 
-// node_modules/ws/lib/limiter.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/limiter.js
 var require_limiter = __commonJS({
-  "node_modules/ws/lib/limiter.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/limiter.js"(exports2, module2) {
     "use strict";
     var kDone = /* @__PURE__ */ Symbol("kDone");
     var kRun = /* @__PURE__ */ Symbol("kRun");
@@ -217,9 +217,9 @@ var require_limiter = __commonJS({
   }
 });
 
-// node_modules/ws/lib/permessage-deflate.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/permessage-deflate.js
 var require_permessage_deflate = __commonJS({
-  "node_modules/ws/lib/permessage-deflate.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/permessage-deflate.js"(exports2, module2) {
     "use strict";
     var zlib = require("zlib");
     var bufferUtil = require_buffer_util();
@@ -606,9 +606,9 @@ var require_permessage_deflate = __commonJS({
   }
 });
 
-// node_modules/ws/lib/validation.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/validation.js
 var require_validation = __commonJS({
-  "node_modules/ws/lib/validation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/validation.js"(exports2, module2) {
     "use strict";
     var { isUtf8 } = require("buffer");
     var { hasBlob } = require_constants();
@@ -810,9 +810,9 @@ var require_validation = __commonJS({
   }
 });
 
-// node_modules/ws/lib/receiver.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/receiver.js
 var require_receiver = __commonJS({
-  "node_modules/ws/lib/receiver.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/receiver.js"(exports2, module2) {
     "use strict";
     var { Writable } = require("stream");
     var PerMessageDeflate = require_permessage_deflate();
@@ -1436,9 +1436,9 @@ var require_receiver = __commonJS({
   }
 });
 
-// node_modules/ws/lib/sender.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/sender.js
 var require_sender = __commonJS({
-  "node_modules/ws/lib/sender.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/sender.js"(exports2, module2) {
     "use strict";
     var { Duplex } = require("stream");
     var { randomFillSync } = require("crypto");
@@ -1934,9 +1934,9 @@ var require_sender = __commonJS({
   }
 });
 
-// node_modules/ws/lib/event-target.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/event-target.js
 var require_event_target = __commonJS({
-  "node_modules/ws/lib/event-target.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/event-target.js"(exports2, module2) {
     "use strict";
     var { kForOnEventAttribute, kListener } = require_constants();
     var kCode = /* @__PURE__ */ Symbol("kCode");
@@ -2176,9 +2176,9 @@ var require_event_target = __commonJS({
   }
 });
 
-// node_modules/ws/lib/extension.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/extension.js
 var require_extension = __commonJS({
-  "node_modules/ws/lib/extension.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/extension.js"(exports2, module2) {
     "use strict";
     var { tokenChars } = require_validation();
     function push(dest, name, elem) {
@@ -2332,9 +2332,9 @@ var require_extension = __commonJS({
   }
 });
 
-// node_modules/ws/lib/websocket.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/websocket.js
 var require_websocket = __commonJS({
-  "node_modules/ws/lib/websocket.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/websocket.js"(exports2, module2) {
     "use strict";
     var EventEmitter = require("events");
     var https = require("https");
@@ -3251,9 +3251,9 @@ var require_websocket = __commonJS({
   }
 });
 
-// node_modules/ws/lib/stream.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/stream.js
 var require_stream = __commonJS({
-  "node_modules/ws/lib/stream.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/stream.js"(exports2, module2) {
     "use strict";
     var WebSocket2 = require_websocket();
     var { Duplex } = require("stream");
@@ -3353,9 +3353,9 @@ var require_stream = __commonJS({
   }
 });
 
-// node_modules/ws/lib/subprotocol.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/subprotocol.js
 var require_subprotocol = __commonJS({
-  "node_modules/ws/lib/subprotocol.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/subprotocol.js"(exports2, module2) {
     "use strict";
     var { tokenChars } = require_validation();
     function parse(header) {
@@ -3399,9 +3399,9 @@ var require_subprotocol = __commonJS({
   }
 });
 
-// node_modules/ws/lib/websocket-server.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/lib/websocket-server.js
 var require_websocket_server = __commonJS({
-  "node_modules/ws/lib/websocket-server.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/lib/websocket-server.js"(exports2, module2) {
     "use strict";
     var EventEmitter = require("events");
     var http = require("http");
@@ -3808,9 +3808,9 @@ var require_websocket_server = __commonJS({
   }
 });
 
-// node_modules/ws/index.js
+// ../../dms-plugin-roon/bridge/node_modules/ws/index.js
 var require_ws = __commonJS({
-  "node_modules/ws/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/ws/index.js"(exports2, module2) {
     "use strict";
     var createWebSocketStream = require_stream();
     var extension = require_extension();
@@ -4221,9 +4221,9 @@ var require_core = __commonJS({
   }
 });
 
-// node_modules/node-uuid/uuid.js
+// ../../dms-plugin-roon/bridge/node_modules/node-uuid/uuid.js
 var require_uuid = __commonJS({
-  "node_modules/node-uuid/uuid.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/node-uuid/uuid.js"(exports2, module2) {
     (function(_window) {
       "use strict";
       var _rng, _mathRNG, _nodeRNG, _whatwgRNG, _previousRoot;
@@ -5045,9 +5045,9 @@ var require_lib = __commonJS({
   }
 });
 
-// node_modules/node-roon-api-transport/lib.js
+// ../../dms-plugin-roon/bridge/node_modules/node-roon-api-transport/lib.js
 var require_lib2 = __commonJS({
-  "node_modules/node-roon-api-transport/lib.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/node-roon-api-transport/lib.js"(exports2, module2) {
     "use strict";
     var SVCNAME = "com.roonlabs.transport:2";
     function oid(o) {
@@ -5360,9 +5360,9 @@ var require_lib2 = __commonJS({
   }
 });
 
-// node_modules/node-roon-api-browse/lib.js
+// ../../dms-plugin-roon/bridge/node_modules/node-roon-api-browse/lib.js
 var require_lib3 = __commonJS({
-  "node_modules/node-roon-api-browse/lib.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/node-roon-api-browse/lib.js"(exports2, module2) {
     "use strict";
     var SVCNAME = "com.roonlabs.browse:1";
     function RoonApiBrowse(core) {
@@ -5394,9 +5394,9 @@ var require_lib3 = __commonJS({
   }
 });
 
-// node_modules/node-roon-api-image/lib.js
+// ../../dms-plugin-roon/bridge/node_modules/node-roon-api-image/lib.js
 var require_lib4 = __commonJS({
-  "node_modules/node-roon-api-image/lib.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/node-roon-api-image/lib.js"(exports2, module2) {
     "use strict";
     var SVCNAME = "com.roonlabs.image:1";
     function RoonApiImage(core) {
@@ -5424,9 +5424,9 @@ var require_lib4 = __commonJS({
   }
 });
 
-// node_modules/node-roon-api-status/lib.js
+// ../../dms-plugin-roon/bridge/node_modules/node-roon-api-status/lib.js
 var require_lib5 = __commonJS({
-  "node_modules/node-roon-api-status/lib.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/node-roon-api-status/lib.js"(exports2, module2) {
     "use strict";
     function RoonApiStatus(roon, opts) {
       this._svc = roon.register_service("com.roonlabs.status:1", {
@@ -6326,9 +6326,9 @@ var require_browse = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/base64.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/base64.js
 var require_base64 = __commonJS({
-  "node_modules/source-map/lib/base64.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/base64.js"(exports2) {
     var intToCharMap = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split("");
     exports2.encode = function(number) {
       if (0 <= number && number < intToCharMap.length) {
@@ -6367,9 +6367,9 @@ var require_base64 = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/base64-vlq.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/base64-vlq.js
 var require_base64_vlq = __commonJS({
-  "node_modules/source-map/lib/base64-vlq.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/base64-vlq.js"(exports2) {
     var base64 = require_base64();
     var VLQ_BASE_SHIFT = 5;
     var VLQ_BASE = 1 << VLQ_BASE_SHIFT;
@@ -6423,9 +6423,9 @@ var require_base64_vlq = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/util.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/util.js
 var require_util = __commonJS({
-  "node_modules/source-map/lib/util.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/util.js"(exports2) {
     function getArg(aArgs, aName, aDefaultValue) {
       if (aName in aArgs) {
         return aArgs[aName];
@@ -6740,9 +6740,9 @@ var require_util = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/array-set.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/array-set.js
 var require_array_set = __commonJS({
-  "node_modules/source-map/lib/array-set.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/array-set.js"(exports2) {
     var util = require_util();
     var has = Object.prototype.hasOwnProperty;
     var hasNativeMap = typeof Map !== "undefined";
@@ -6811,9 +6811,9 @@ var require_array_set = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/mapping-list.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/mapping-list.js
 var require_mapping_list = __commonJS({
-  "node_modules/source-map/lib/mapping-list.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/mapping-list.js"(exports2) {
     var util = require_util();
     function generatedPositionAfter(mappingA, mappingB) {
       var lineA = mappingA.generatedLine;
@@ -6852,9 +6852,9 @@ var require_mapping_list = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/source-map-generator.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-map-generator.js
 var require_source_map_generator = __commonJS({
-  "node_modules/source-map/lib/source-map-generator.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-map-generator.js"(exports2) {
     var base64VLQ = require_base64_vlq();
     var util = require_util();
     var ArraySet = require_array_set().ArraySet;
@@ -7129,9 +7129,9 @@ var require_source_map_generator = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/binary-search.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/binary-search.js
 var require_binary_search = __commonJS({
-  "node_modules/source-map/lib/binary-search.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/binary-search.js"(exports2) {
     exports2.GREATEST_LOWER_BOUND = 1;
     exports2.LEAST_UPPER_BOUND = 2;
     function recursiveSearch(aLow, aHigh, aNeedle, aHaystack, aCompare, aBias) {
@@ -7186,9 +7186,9 @@ var require_binary_search = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/quick-sort.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/quick-sort.js
 var require_quick_sort = __commonJS({
-  "node_modules/source-map/lib/quick-sort.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/quick-sort.js"(exports2) {
     function swap(ary, x, y) {
       var temp = ary[x];
       ary[x] = ary[y];
@@ -7224,9 +7224,9 @@ var require_quick_sort = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/source-map-consumer.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-map-consumer.js
 var require_source_map_consumer = __commonJS({
-  "node_modules/source-map/lib/source-map-consumer.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-map-consumer.js"(exports2) {
     var util = require_util();
     var binarySearch = require_binary_search();
     var ArraySet = require_array_set().ArraySet;
@@ -7829,9 +7829,9 @@ var require_source_map_consumer = __commonJS({
   }
 });
 
-// node_modules/source-map/lib/source-node.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-node.js
 var require_source_node = __commonJS({
-  "node_modules/source-map/lib/source-node.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/lib/source-node.js"(exports2) {
     var SourceMapGenerator = require_source_map_generator().SourceMapGenerator;
     var util = require_util();
     var REGEX_NEWLINE = /(\r?\n)/;
@@ -8097,18 +8097,18 @@ var require_source_node = __commonJS({
   }
 });
 
-// node_modules/source-map/source-map.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map/source-map.js
 var require_source_map = __commonJS({
-  "node_modules/source-map/source-map.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map/source-map.js"(exports2) {
     exports2.SourceMapGenerator = require_source_map_generator().SourceMapGenerator;
     exports2.SourceMapConsumer = require_source_map_consumer().SourceMapConsumer;
     exports2.SourceNode = require_source_node().SourceNode;
   }
 });
 
-// node_modules/buffer-from/index.js
+// ../../dms-plugin-roon/bridge/node_modules/buffer-from/index.js
 var require_buffer_from = __commonJS({
-  "node_modules/buffer-from/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/buffer-from/index.js"(exports2, module2) {
     var toString = Object.prototype.toString;
     var isModern = typeof Buffer !== "undefined" && typeof Buffer.alloc === "function" && typeof Buffer.allocUnsafe === "function" && typeof Buffer.from === "function";
     function isArrayBuffer(input) {
@@ -8159,9 +8159,9 @@ var require_buffer_from = __commonJS({
   }
 });
 
-// node_modules/source-map-support/source-map-support.js
+// ../../dms-plugin-roon/bridge/node_modules/source-map-support/source-map-support.js
 var require_source_map_support = __commonJS({
-  "node_modules/source-map-support/source-map-support.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/source-map-support/source-map-support.js"(exports2, module2) {
     var SourceMapConsumer = require_source_map().SourceMapConsumer;
     var path2 = require("path");
     var fs2;
@@ -8647,9 +8647,9 @@ var require_source_map_support = __commonJS({
   }
 });
 
-// node_modules/jsbi/dist/jsbi-cjs.js
+// ../../dms-plugin-roon/bridge/node_modules/jsbi/dist/jsbi-cjs.js
 var require_jsbi_cjs = __commonJS({
-  "node_modules/jsbi/dist/jsbi-cjs.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/jsbi/dist/jsbi-cjs.js"(exports2, module2) {
     "use strict";
     var JSBI = class _JSBI extends Array {
       static {
@@ -9618,9 +9618,9 @@ var require_jsbi_cjs = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/constants.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/constants.js
 var require_constants2 = __commonJS({
-  "node_modules/dbus-next/lib/constants.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/constants.js"(exports2, module2) {
     var NameFlag = class {
       static {
         __name(this, "NameFlag");
@@ -9746,9 +9746,9 @@ var require_constants2 = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/variant.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/variant.js
 var require_variant = __commonJS({
-  "node_modules/dbus-next/lib/variant.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/variant.js"(exports2, module2) {
     var Variant = class {
       static {
         __name(this, "Variant");
@@ -9769,9 +9769,9 @@ var require_variant = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/validators.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/validators.js
 var require_validators = __commonJS({
-  "node_modules/dbus-next/lib/validators.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/validators.js"(exports2, module2) {
     var busNameRe = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
     function isBusNameValid(name) {
       if (typeof name !== "string") {
@@ -9834,9 +9834,9 @@ var require_validators = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/message-type.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/message-type.js
 var require_message_type = __commonJS({
-  "node_modules/dbus-next/lib/message-type.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/message-type.js"(exports2, module2) {
     var {
       assertBusNameValid,
       assertInterfaceNameValid,
@@ -9985,9 +9985,9 @@ var require_message_type = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/signature.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/signature.js
 var require_signature = __commonJS({
-  "node_modules/dbus-next/lib/signature.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/signature.js"(exports2, module2) {
     var match = {
       "{": "}",
       "(": ")"
@@ -10069,9 +10069,9 @@ var require_signature = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/service/interface.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/interface.js
 var require_interface = __commonJS({
-  "node_modules/dbus-next/lib/service/interface.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/interface.js"(exports2, module2) {
     var { parseSignature, collapseSignature } = require_signature();
     var variant = require_variant();
     var Variant = variant.Variant;
@@ -10369,9 +10369,9 @@ var require_interface = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/errors.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/errors.js
 var require_errors = __commonJS({
-  "node_modules/dbus-next/lib/errors.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/errors.js"(exports2, module2) {
     var { assertInterfaceNameValid } = require_validators();
     var DBusError = class extends Error {
       static {
@@ -10396,9 +10396,9 @@ var require_errors = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/service/handlers.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/handlers.js
 var require_handlers = __commonJS({
-  "node_modules/dbus-next/lib/service/handlers.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/handlers.js"(exports2, module2) {
     var fs2 = require("fs");
     var variant = require_variant();
     var Variant = variant.Variant;
@@ -10693,9 +10693,9 @@ ${e.stack}`);
   }
 });
 
-// node_modules/dbus-next/lib/service/object.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/object.js
 var require_object = __commonJS({
-  "node_modules/dbus-next/lib/service/object.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/service/object.js"(exports2, module2) {
     var { Message } = require_message_type();
     var Interface = require_interface().Interface;
     var assertObjectPathValid = require_validators().assertObjectPathValid;
@@ -10847,9 +10847,9 @@ var require_object = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/defaults.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/defaults.js
 var require_defaults = __commonJS({
-  "node_modules/xml2js/lib/defaults.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/defaults.js"(exports2) {
     (function() {
       exports2.defaults = {
         "0.1": {
@@ -10923,9 +10923,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/Utility.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/Utility.js
 var require_Utility = __commonJS({
-  "node_modules/xmlbuilder/lib/Utility.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/Utility.js"(exports2, module2) {
     (function() {
       var assign, getValue, isArray, isEmpty, isFunction, isObject, isPlainObject, slice = [].slice, hasProp = {}.hasOwnProperty;
       assign = /* @__PURE__ */ __name(function() {
@@ -10994,9 +10994,9 @@ var require_Utility = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDOMImplementation.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMImplementation.js
 var require_XMLDOMImplementation = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDOMImplementation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMImplementation.js"(exports2, module2) {
     (function() {
       var XMLDOMImplementation;
       module2.exports = XMLDOMImplementation = (function() {
@@ -11024,9 +11024,9 @@ var require_XMLDOMImplementation = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDOMErrorHandler.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMErrorHandler.js
 var require_XMLDOMErrorHandler = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDOMErrorHandler.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMErrorHandler.js"(exports2, module2) {
     (function() {
       var XMLDOMErrorHandler;
       module2.exports = XMLDOMErrorHandler = (function() {
@@ -11042,9 +11042,9 @@ var require_XMLDOMErrorHandler = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDOMStringList.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMStringList.js
 var require_XMLDOMStringList = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDOMStringList.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMStringList.js"(exports2, module2) {
     (function() {
       var XMLDOMStringList;
       module2.exports = XMLDOMStringList = (function() {
@@ -11069,9 +11069,9 @@ var require_XMLDOMStringList = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDOMConfiguration.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMConfiguration.js
 var require_XMLDOMConfiguration = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDOMConfiguration.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDOMConfiguration.js"(exports2, module2) {
     (function() {
       var XMLDOMConfiguration, XMLDOMErrorHandler, XMLDOMStringList;
       XMLDOMErrorHandler = require_XMLDOMErrorHandler();
@@ -11129,9 +11129,9 @@ var require_XMLDOMConfiguration = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/NodeType.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/NodeType.js
 var require_NodeType = __commonJS({
-  "node_modules/xmlbuilder/lib/NodeType.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/NodeType.js"(exports2, module2) {
     (function() {
       module2.exports = {
         Element: 1,
@@ -11156,9 +11156,9 @@ var require_NodeType = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLAttribute.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLAttribute.js
 var require_XMLAttribute = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLAttribute.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLAttribute.js"(exports2, module2) {
     (function() {
       var NodeType, XMLAttribute, XMLNode;
       NodeType = require_NodeType();
@@ -11253,9 +11253,9 @@ var require_XMLAttribute = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLNamedNodeMap.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNamedNodeMap.js
 var require_XMLNamedNodeMap = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLNamedNodeMap.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNamedNodeMap.js"(exports2, module2) {
     (function() {
       var XMLNamedNodeMap;
       module2.exports = XMLNamedNodeMap = (function() {
@@ -11304,9 +11304,9 @@ var require_XMLNamedNodeMap = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLElement.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLElement.js
 var require_XMLElement = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLElement.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLElement.js"(exports2, module2) {
     (function() {
       var NodeType, XMLAttribute, XMLElement, XMLNamedNodeMap, XMLNode, getValue, isFunction, isObject, ref, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11573,9 +11573,9 @@ var require_XMLElement = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLCharacterData.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLCharacterData.js
 var require_XMLCharacterData = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLCharacterData.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLCharacterData.js"(exports2, module2) {
     (function() {
       var XMLCharacterData, XMLNode, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11652,9 +11652,9 @@ var require_XMLCharacterData = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLCData.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLCData.js
 var require_XMLCData = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLCData.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLCData.js"(exports2, module2) {
     (function() {
       var NodeType, XMLCData, XMLCharacterData, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11695,9 +11695,9 @@ var require_XMLCData = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLComment.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLComment.js
 var require_XMLComment = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLComment.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLComment.js"(exports2, module2) {
     (function() {
       var NodeType, XMLCharacterData, XMLComment, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11738,9 +11738,9 @@ var require_XMLComment = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDeclaration.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDeclaration.js
 var require_XMLDeclaration = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDeclaration.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDeclaration.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDeclaration, XMLNode, isObject, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11788,9 +11788,9 @@ var require_XMLDeclaration = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDTDAttList.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDAttList.js
 var require_XMLDTDAttList = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDTDAttList.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDAttList.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDTDAttList, XMLNode, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11851,9 +11851,9 @@ var require_XMLDTDAttList = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDTDEntity.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDEntity.js
 var require_XMLDTDEntity = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDTDEntity.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDEntity.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDTDEntity, XMLNode, isObject, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11949,9 +11949,9 @@ var require_XMLDTDEntity = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDTDElement.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDElement.js
 var require_XMLDTDElement = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDTDElement.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDElement.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDTDElement, XMLNode, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -11995,9 +11995,9 @@ var require_XMLDTDElement = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDTDNotation.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDNotation.js
 var require_XMLDTDNotation = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDTDNotation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDTDNotation.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDTDNotation, XMLNode, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12053,9 +12053,9 @@ var require_XMLDTDNotation = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDocType.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocType.js
 var require_XMLDocType = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDocType.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocType.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDocType, XMLNamedNodeMap, XMLNode, isObject, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12224,9 +12224,9 @@ var require_XMLDocType = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLRaw.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLRaw.js
 var require_XMLRaw = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLRaw.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLRaw.js"(exports2, module2) {
     (function() {
       var NodeType, XMLNode, XMLRaw, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12266,9 +12266,9 @@ var require_XMLRaw = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLText.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLText.js
 var require_XMLText = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLText.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLText.js"(exports2, module2) {
     (function() {
       var NodeType, XMLCharacterData, XMLText, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12338,9 +12338,9 @@ var require_XMLText = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
 var require_XMLProcessingInstruction = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLProcessingInstruction.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLProcessingInstruction.js"(exports2, module2) {
     (function() {
       var NodeType, XMLCharacterData, XMLProcessingInstruction, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12393,9 +12393,9 @@ var require_XMLProcessingInstruction = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDummy.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDummy.js
 var require_XMLDummy = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDummy.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDummy.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDummy, XMLNode, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -12431,9 +12431,9 @@ var require_XMLDummy = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLNodeList.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNodeList.js
 var require_XMLNodeList = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLNodeList.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNodeList.js"(exports2, module2) {
     (function() {
       var XMLNodeList;
       module2.exports = XMLNodeList = (function() {
@@ -12458,9 +12458,9 @@ var require_XMLNodeList = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/DocumentPosition.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/DocumentPosition.js
 var require_DocumentPosition = __commonJS({
-  "node_modules/xmlbuilder/lib/DocumentPosition.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/DocumentPosition.js"(exports2, module2) {
     (function() {
       module2.exports = {
         Disconnected: 1,
@@ -12474,9 +12474,9 @@ var require_DocumentPosition = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLNode.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNode.js
 var require_XMLNode = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLNode.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLNode.js"(exports2, module2) {
     (function() {
       var DocumentPosition, NodeType, XMLCData, XMLComment, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLNamedNodeMap, XMLNode, XMLNodeList, XMLProcessingInstruction, XMLRaw, XMLText, getValue, isEmpty, isFunction, isObject, ref1, hasProp = {}.hasOwnProperty;
       ref1 = require_Utility(), isObject = ref1.isObject, isFunction = ref1.isFunction, isEmpty = ref1.isEmpty, getValue = ref1.getValue;
@@ -13168,9 +13168,9 @@ var require_XMLNode = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLStringifier.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStringifier.js
 var require_XMLStringifier = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLStringifier.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStringifier.js"(exports2, module2) {
     (function() {
       var XMLStringifier, bind = /* @__PURE__ */ __name(function(fn, me) {
         return function() {
@@ -13384,9 +13384,9 @@ var require_XMLStringifier = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/WriterState.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/WriterState.js
 var require_WriterState = __commonJS({
-  "node_modules/xmlbuilder/lib/WriterState.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/WriterState.js"(exports2, module2) {
     (function() {
       module2.exports = {
         None: 0,
@@ -13398,9 +13398,9 @@ var require_WriterState = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLWriterBase.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLWriterBase.js
 var require_XMLWriterBase = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLWriterBase.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLWriterBase.js"(exports2, module2) {
     (function() {
       var NodeType, WriterState, XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLProcessingInstruction, XMLRaw, XMLText, XMLWriterBase, assign, hasProp = {}.hasOwnProperty;
       assign = require_Utility().assign;
@@ -13794,9 +13794,9 @@ var require_XMLWriterBase = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLStringWriter.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStringWriter.js
 var require_XMLStringWriter = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLStringWriter.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStringWriter.js"(exports2, module2) {
     (function() {
       var XMLStringWriter, XMLWriterBase, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -13838,9 +13838,9 @@ var require_XMLStringWriter = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDocument.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocument.js
 var require_XMLDocument = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDocument.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocument.js"(exports2, module2) {
     (function() {
       var NodeType, XMLDOMConfiguration, XMLDOMImplementation, XMLDocument, XMLNode, XMLStringWriter, XMLStringifier, isPlainObject, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -14047,9 +14047,9 @@ var require_XMLDocument = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLDocumentCB.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocumentCB.js
 var require_XMLDocumentCB = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLDocumentCB.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLDocumentCB.js"(exports2, module2) {
     (function() {
       var NodeType, WriterState, XMLAttribute, XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDocument, XMLDocumentCB, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLStringifier, XMLText, getValue, isFunction, isObject, isPlainObject, ref, hasProp = {}.hasOwnProperty;
       ref = require_Utility(), isObject = ref.isObject, isFunction = ref.isFunction, isPlainObject = ref.isPlainObject, getValue = ref.getValue;
@@ -14514,9 +14514,9 @@ var require_XMLDocumentCB = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/XMLStreamWriter.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStreamWriter.js
 var require_XMLStreamWriter = __commonJS({
-  "node_modules/xmlbuilder/lib/XMLStreamWriter.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/XMLStreamWriter.js"(exports2, module2) {
     (function() {
       var NodeType, WriterState, XMLStreamWriter, XMLWriterBase, extend = /* @__PURE__ */ __name(function(child, parent) {
         for (var key in parent) {
@@ -14683,9 +14683,9 @@ var require_XMLStreamWriter = __commonJS({
   }
 });
 
-// node_modules/xmlbuilder/lib/index.js
+// ../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/index.js
 var require_lib6 = __commonJS({
-  "node_modules/xmlbuilder/lib/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/xmlbuilder/lib/index.js"(exports2, module2) {
     (function() {
       var NodeType, WriterState, XMLDOMImplementation, XMLDocument, XMLDocumentCB, XMLStreamWriter, XMLStringWriter, assign, isFunction, ref;
       ref = require_Utility(), assign = ref.assign, isFunction = ref.isFunction;
@@ -14737,9 +14737,9 @@ var require_lib6 = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/builder.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/builder.js
 var require_builder = __commonJS({
-  "node_modules/xml2js/lib/builder.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/builder.js"(exports2) {
     (function() {
       "use strict";
       var builder, defaults, escapeCDATA, requiresCDATA, wrapCDATA, hasProp = {}.hasOwnProperty;
@@ -14859,9 +14859,9 @@ var require_builder = __commonJS({
   }
 });
 
-// node_modules/sax/lib/sax.js
+// ../../dms-plugin-roon/bridge/node_modules/sax/lib/sax.js
 var require_sax = __commonJS({
-  "node_modules/sax/lib/sax.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/sax/lib/sax.js"(exports2) {
     (function(sax) {
       sax.parser = function(strict, opt) {
         return new SAXParser(strict, opt);
@@ -16487,9 +16487,9 @@ var require_sax = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/bom.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/bom.js
 var require_bom = __commonJS({
-  "node_modules/xml2js/lib/bom.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/bom.js"(exports2) {
     (function() {
       "use strict";
       exports2.stripBOM = function(str) {
@@ -16503,9 +16503,9 @@ var require_bom = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/processors.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/processors.js
 var require_processors = __commonJS({
-  "node_modules/xml2js/lib/processors.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/processors.js"(exports2) {
     (function() {
       "use strict";
       var prefixMatch;
@@ -16535,9 +16535,9 @@ var require_processors = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/parser.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/parser.js
 var require_parser = __commonJS({
-  "node_modules/xml2js/lib/parser.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/parser.js"(exports2) {
     (function() {
       "use strict";
       var bom, defaults, events, isEmpty, processItem, processors, sax, setImmediate2, bind = /* @__PURE__ */ __name(function(fn, me) {
@@ -16915,9 +16915,9 @@ var require_parser = __commonJS({
   }
 });
 
-// node_modules/xml2js/lib/xml2js.js
+// ../../dms-plugin-roon/bridge/node_modules/xml2js/lib/xml2js.js
 var require_xml2js = __commonJS({
-  "node_modules/xml2js/lib/xml2js.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/xml2js/lib/xml2js.js"(exports2) {
     (function() {
       "use strict";
       var builder, defaults, parser, processors, extend = /* @__PURE__ */ __name(function(child, parent) {
@@ -16955,9 +16955,9 @@ var require_xml2js = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/client/proxy-interface.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/client/proxy-interface.js
 var require_proxy_interface = __commonJS({
-  "node_modules/dbus-next/lib/client/proxy-interface.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/client/proxy-interface.js"(exports2, module2) {
     var EventEmitter = require("events");
     var {
       isInterfaceNameValid,
@@ -17129,9 +17129,9 @@ var require_proxy_interface = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/client/proxy-object.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/client/proxy-object.js
 var require_proxy_object = __commonJS({
-  "node_modules/dbus-next/lib/client/proxy-object.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/client/proxy-object.js"(exports2, module2) {
     var xml2js = require_xml2js();
     var { parseSignature } = require_signature();
     var ProxyInterface = require_proxy_interface();
@@ -17263,9 +17263,9 @@ var require_proxy_object = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/bus.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/bus.js
 var require_bus = __commonJS({
-  "node_modules/dbus-next/lib/bus.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/bus.js"(exports2, module2) {
     var EventEmitter = require("events").EventEmitter;
     var constants = require_constants2();
     var handleMethod = require_handlers();
@@ -17687,9 +17687,9 @@ ${e.stack}`));
   }
 });
 
-// node_modules/safe-buffer/index.js
+// ../../dms-plugin-roon/bridge/node_modules/safe-buffer/index.js
 var require_safe_buffer = __commonJS({
-  "node_modules/safe-buffer/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/safe-buffer/index.js"(exports2, module2) {
     var buffer = require("buffer");
     var Buffer2 = buffer.Buffer;
     function copyProps(src, dst) {
@@ -17747,9 +17747,9 @@ var require_safe_buffer = __commonJS({
   }
 });
 
-// node_modules/@nornagon/put/index.js
+// ../../dms-plugin-roon/bridge/node_modules/@nornagon/put/index.js
 var require_put = __commonJS({
-  "node_modules/@nornagon/put/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/@nornagon/put/index.js"(exports2, module2) {
     module2.exports = Put;
     function Put() {
       if (!(this instanceof Put)) return new Put();
@@ -17831,9 +17831,9 @@ var require_put = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/align.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/align.js
 var require_align = __commonJS({
-  "node_modules/dbus-next/lib/align.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/align.js"(exports2) {
     var Buffer2 = require_safe_buffer().Buffer;
     function align(ps, n) {
       const pad = n - ps._offset % n;
@@ -17847,9 +17847,9 @@ var require_align = __commonJS({
   }
 });
 
-// node_modules/long/src/long.js
+// ../../dms-plugin-roon/bridge/node_modules/long/src/long.js
 var require_long = __commonJS({
-  "node_modules/long/src/long.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/long/src/long.js"(exports2, module2) {
     module2.exports = Long;
     var wasm = null;
     try {
@@ -18717,9 +18717,9 @@ var require_long = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/library-options.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/library-options.js
 var require_library_options = __commonJS({
-  "node_modules/dbus-next/lib/library-options.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/library-options.js"(exports2, module2) {
     var libraryOptions = {
       bigIntCompat: false
     };
@@ -18735,9 +18735,9 @@ var require_library_options = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/marshallers.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshallers.js
 var require_marshallers = __commonJS({
-  "node_modules/dbus-next/lib/marshallers.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshallers.js"(exports2) {
     var Buffer2 = require_safe_buffer().Buffer;
     var align = require_align().align;
     var { parseSignature } = require_signature();
@@ -19004,9 +19004,9 @@ var require_marshallers = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/marshall.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshall.js
 var require_marshall = __commonJS({
-  "node_modules/dbus-next/lib/marshall.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshall.js"(exports2, module2) {
     var assert = require("assert");
     var { parseSignature } = require_signature();
     var put = require_put();
@@ -19107,9 +19107,9 @@ var require_marshall = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/dbus-buffer.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/dbus-buffer.js
 var require_dbus_buffer = __commonJS({
-  "node_modules/dbus-next/lib/dbus-buffer.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/dbus-buffer.js"(exports2, module2) {
     var { parseSignature } = require_signature();
     var { getBigIntCompat } = require_library_options();
     var JSBI = require_jsbi_cjs();
@@ -19289,9 +19289,9 @@ var require_dbus_buffer = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/header-signature.json
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/header-signature.json
 var require_header_signature = __commonJS({
-  "node_modules/dbus-next/lib/header-signature.json"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/header-signature.json"(exports2, module2) {
     module2.exports = [
       {
         type: "a",
@@ -19315,9 +19315,9 @@ var require_header_signature = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/message.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/message.js
 var require_message = __commonJS({
-  "node_modules/dbus-next/lib/message.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/message.js"(exports2, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
     var marshall = require_marshall();
     var constants = require_constants2();
@@ -19430,9 +19430,9 @@ var require_message = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/readline.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/readline.js
 var require_readline = __commonJS({
-  "node_modules/dbus-next/lib/readline.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/readline.js"(exports2, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
     module2.exports = /* @__PURE__ */ __name(function readOneLine(stream, cb) {
       const bytes = [];
@@ -19459,9 +19459,9 @@ var require_readline = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/handshake.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/handshake.js
 var require_handshake = __commonJS({
-  "node_modules/dbus-next/lib/handshake.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/handshake.js"(exports2, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
     var crypto = require("crypto");
     var fs2 = require("fs");
@@ -19591,9 +19591,9 @@ var require_handshake = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/address-x11.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/address-x11.js
 var require_address_x11 = __commonJS({
-  "node_modules/dbus-next/lib/address-x11.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/address-x11.js"(exports2, module2) {
     var fs2 = require("fs");
     var os2 = require("os");
     function getDbusAddressFromWindowSelection(callback) {
@@ -19662,9 +19662,9 @@ var require_address_x11 = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/marshall-compat.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshall-compat.js
 var require_marshall_compat = __commonJS({
-  "node_modules/dbus-next/lib/marshall-compat.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/marshall-compat.js"(exports2, module2) {
     var { parseSignature, collapseSignature } = require_signature();
     var { Variant } = require_variant();
     var message = require_message();
@@ -19829,9 +19829,9 @@ var require_marshall_compat = __commonJS({
   }
 });
 
-// node_modules/through/index.js
+// ../../dms-plugin-roon/bridge/node_modules/through/index.js
 var require_through = __commonJS({
-  "node_modules/through/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/through/index.js"(exports2, module2) {
     var Stream = require("stream");
     exports2 = module2.exports = through;
     through.through = through;
@@ -19919,9 +19919,9 @@ var require_through = __commonJS({
   }
 });
 
-// node_modules/from/index.js
+// ../../dms-plugin-roon/bridge/node_modules/from/index.js
 var require_from = __commonJS({
-  "node_modules/from/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/from/index.js"(exports2, module2) {
     "use strict";
     var Stream = require("stream");
     module2.exports = /* @__PURE__ */ __name(function from(source) {
@@ -19978,9 +19978,9 @@ var require_from = __commonJS({
   }
 });
 
-// node_modules/duplexer/index.js
+// ../../dms-plugin-roon/bridge/node_modules/duplexer/index.js
 var require_duplexer = __commonJS({
-  "node_modules/duplexer/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/duplexer/index.js"(exports2, module2) {
     var Stream = require("stream");
     var writeMethods = ["write", "end", "destroy"];
     var readMethods = ["resume", "pause"];
@@ -20061,9 +20061,9 @@ var require_duplexer = __commonJS({
   }
 });
 
-// node_modules/map-stream/index.js
+// ../../dms-plugin-roon/bridge/node_modules/map-stream/index.js
 var require_map_stream = __commonJS({
-  "node_modules/map-stream/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/map-stream/index.js"(exports2, module2) {
     var Stream = require("stream").Stream;
     module2.exports = function(mapper, opts) {
       var stream = new Stream(), self = this, inputs = 0, outputs = 0, ended = false, paused = false, destroyed = false, lastWritten = 0, inNext = false;
@@ -20160,16 +20160,16 @@ var require_map_stream = __commonJS({
   }
 });
 
-// node_modules/pause-stream/index.js
+// ../../dms-plugin-roon/bridge/node_modules/pause-stream/index.js
 var require_pause_stream = __commonJS({
-  "node_modules/pause-stream/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/pause-stream/index.js"(exports2, module2) {
     module2.exports = require_through();
   }
 });
 
-// node_modules/split/index.js
+// ../../dms-plugin-roon/bridge/node_modules/split/index.js
 var require_split = __commonJS({
-  "node_modules/split/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/split/index.js"(exports2, module2) {
     var through = require_through();
     var Decoder = require("string_decoder").StringDecoder;
     module2.exports = split;
@@ -20222,9 +20222,9 @@ var require_split = __commonJS({
   }
 });
 
-// node_modules/stream-combiner/index.js
+// ../../dms-plugin-roon/bridge/node_modules/stream-combiner/index.js
 var require_stream_combiner = __commonJS({
-  "node_modules/stream-combiner/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/stream-combiner/index.js"(exports2, module2) {
     var duplexer = require_duplexer();
     module2.exports = function() {
       var streams = [].slice.call(arguments), first = streams[0], last = streams[streams.length - 1], thepipe = duplexer(first, last);
@@ -20253,9 +20253,9 @@ var require_stream_combiner = __commonJS({
   }
 });
 
-// node_modules/event-stream/index.js
+// ../../dms-plugin-roon/bridge/node_modules/event-stream/index.js
 var require_event_stream = __commonJS({
-  "node_modules/event-stream/index.js"(exports2) {
+  "../../dms-plugin-roon/bridge/node_modules/event-stream/index.js"(exports2) {
     var Stream = require("stream").Stream;
     var es = exports2;
     var through = require_through();
@@ -20481,9 +20481,9 @@ var require_event_stream = __commonJS({
   }
 });
 
-// node_modules/dbus-next/lib/connection.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/connection.js
 var require_connection = __commonJS({
-  "node_modules/dbus-next/lib/connection.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/lib/connection.js"(exports2, module2) {
     var EventEmitter = require("events").EventEmitter;
     var net = require("net");
     var message = require_message();
@@ -20616,9 +20616,9 @@ var require_connection = __commonJS({
   }
 });
 
-// node_modules/dbus-next/index.js
+// ../../dms-plugin-roon/bridge/node_modules/dbus-next/index.js
 var require_dbus_next = __commonJS({
-  "node_modules/dbus-next/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dbus-next/index.js"(exports2, module2) {
     var constants = require_constants2();
     var MessageBus = require_bus();
     var errors = require_errors();
@@ -20652,9 +20652,9 @@ var require_dbus_next = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/logging.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/logging.js
 var require_logging = __commonJS({
-  "node_modules/mpris-service/dist/logging.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/logging.js"(exports2, module2) {
     var loggingEnabled = process.env.MPRIS_SERVICE_DEBUG !== void 0 && process.env.MPRIS_SERVICE_DEBUG !== "0";
     module2.exports.debug = function(message) {
       if (loggingEnabled) {
@@ -20669,9 +20669,9 @@ var require_logging = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/types.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/types.js
 var require_types = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/types.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/types.js"(exports2, module2) {
     var Variant = require_dbus_next().Variant;
     var logging = require_logging();
     function guessMetadataSignature(key, value) {
@@ -20754,9 +20754,9 @@ var require_types = __commonJS({
   }
 });
 
-// node_modules/object-keys/isArguments.js
+// ../../dms-plugin-roon/bridge/node_modules/object-keys/isArguments.js
 var require_isArguments = __commonJS({
-  "node_modules/object-keys/isArguments.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-keys/isArguments.js"(exports2, module2) {
     "use strict";
     var toStr = Object.prototype.toString;
     module2.exports = /* @__PURE__ */ __name(function isArguments(value) {
@@ -20770,9 +20770,9 @@ var require_isArguments = __commonJS({
   }
 });
 
-// node_modules/object-keys/implementation.js
+// ../../dms-plugin-roon/bridge/node_modules/object-keys/implementation.js
 var require_implementation = __commonJS({
-  "node_modules/object-keys/implementation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-keys/implementation.js"(exports2, module2) {
     "use strict";
     var keysShim;
     if (!Object.keys) {
@@ -20902,9 +20902,9 @@ var require_implementation = __commonJS({
   }
 });
 
-// node_modules/object-keys/index.js
+// ../../dms-plugin-roon/bridge/node_modules/object-keys/index.js
 var require_object_keys = __commonJS({
-  "node_modules/object-keys/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-keys/index.js"(exports2, module2) {
     "use strict";
     var slice = Array.prototype.slice;
     var isArgs = require_isArguments();
@@ -20936,9 +20936,9 @@ var require_object_keys = __commonJS({
   }
 });
 
-// node_modules/has-symbols/shams.js
+// ../../dms-plugin-roon/bridge/node_modules/has-symbols/shams.js
 var require_shams = __commonJS({
-  "node_modules/has-symbols/shams.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/has-symbols/shams.js"(exports2, module2) {
     "use strict";
     module2.exports = /* @__PURE__ */ __name(function hasSymbols() {
       if (typeof Symbol !== "function" || typeof Object.getOwnPropertySymbols !== "function") {
@@ -20991,9 +20991,9 @@ var require_shams = __commonJS({
   }
 });
 
-// node_modules/has-tostringtag/shams.js
+// ../../dms-plugin-roon/bridge/node_modules/has-tostringtag/shams.js
 var require_shams2 = __commonJS({
-  "node_modules/has-tostringtag/shams.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/has-tostringtag/shams.js"(exports2, module2) {
     "use strict";
     var hasSymbols = require_shams();
     module2.exports = /* @__PURE__ */ __name(function hasToStringTagShams() {
@@ -21002,121 +21002,121 @@ var require_shams2 = __commonJS({
   }
 });
 
-// node_modules/es-object-atoms/index.js
+// ../../dms-plugin-roon/bridge/node_modules/es-object-atoms/index.js
 var require_es_object_atoms = __commonJS({
-  "node_modules/es-object-atoms/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-object-atoms/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Object;
   }
 });
 
-// node_modules/es-errors/index.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/index.js
 var require_es_errors = __commonJS({
-  "node_modules/es-errors/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Error;
   }
 });
 
-// node_modules/es-errors/eval.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/eval.js
 var require_eval = __commonJS({
-  "node_modules/es-errors/eval.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/eval.js"(exports2, module2) {
     "use strict";
     module2.exports = EvalError;
   }
 });
 
-// node_modules/es-errors/range.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/range.js
 var require_range = __commonJS({
-  "node_modules/es-errors/range.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/range.js"(exports2, module2) {
     "use strict";
     module2.exports = RangeError;
   }
 });
 
-// node_modules/es-errors/ref.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/ref.js
 var require_ref = __commonJS({
-  "node_modules/es-errors/ref.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/ref.js"(exports2, module2) {
     "use strict";
     module2.exports = ReferenceError;
   }
 });
 
-// node_modules/es-errors/syntax.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/syntax.js
 var require_syntax = __commonJS({
-  "node_modules/es-errors/syntax.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/syntax.js"(exports2, module2) {
     "use strict";
     module2.exports = SyntaxError;
   }
 });
 
-// node_modules/es-errors/type.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/type.js
 var require_type = __commonJS({
-  "node_modules/es-errors/type.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/type.js"(exports2, module2) {
     "use strict";
     module2.exports = TypeError;
   }
 });
 
-// node_modules/es-errors/uri.js
+// ../../dms-plugin-roon/bridge/node_modules/es-errors/uri.js
 var require_uri = __commonJS({
-  "node_modules/es-errors/uri.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-errors/uri.js"(exports2, module2) {
     "use strict";
     module2.exports = URIError;
   }
 });
 
-// node_modules/math-intrinsics/abs.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/abs.js
 var require_abs = __commonJS({
-  "node_modules/math-intrinsics/abs.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/abs.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.abs;
   }
 });
 
-// node_modules/math-intrinsics/floor.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/floor.js
 var require_floor = __commonJS({
-  "node_modules/math-intrinsics/floor.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/floor.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.floor;
   }
 });
 
-// node_modules/math-intrinsics/max.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/max.js
 var require_max = __commonJS({
-  "node_modules/math-intrinsics/max.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/max.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.max;
   }
 });
 
-// node_modules/math-intrinsics/min.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/min.js
 var require_min = __commonJS({
-  "node_modules/math-intrinsics/min.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/min.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.min;
   }
 });
 
-// node_modules/math-intrinsics/pow.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/pow.js
 var require_pow = __commonJS({
-  "node_modules/math-intrinsics/pow.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/pow.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.pow;
   }
 });
 
-// node_modules/math-intrinsics/round.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/round.js
 var require_round = __commonJS({
-  "node_modules/math-intrinsics/round.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/round.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.round;
   }
 });
 
-// node_modules/math-intrinsics/isNaN.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/isNaN.js
 var require_isNaN = __commonJS({
-  "node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
     "use strict";
     module2.exports = Number.isNaN || /* @__PURE__ */ __name(function isNaN2(a) {
       return a !== a;
@@ -21124,9 +21124,9 @@ var require_isNaN = __commonJS({
   }
 });
 
-// node_modules/math-intrinsics/sign.js
+// ../../dms-plugin-roon/bridge/node_modules/math-intrinsics/sign.js
 var require_sign = __commonJS({
-  "node_modules/math-intrinsics/sign.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
     module2.exports = /* @__PURE__ */ __name(function sign(number) {
@@ -21138,17 +21138,17 @@ var require_sign = __commonJS({
   }
 });
 
-// node_modules/gopd/gOPD.js
+// ../../dms-plugin-roon/bridge/node_modules/gopd/gOPD.js
 var require_gOPD = __commonJS({
-  "node_modules/gopd/gOPD.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/gopd/gOPD.js"(exports2, module2) {
     "use strict";
     module2.exports = Object.getOwnPropertyDescriptor;
   }
 });
 
-// node_modules/gopd/index.js
+// ../../dms-plugin-roon/bridge/node_modules/gopd/index.js
 var require_gopd = __commonJS({
-  "node_modules/gopd/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/gopd/index.js"(exports2, module2) {
     "use strict";
     var $gOPD = require_gOPD();
     if ($gOPD) {
@@ -21162,9 +21162,9 @@ var require_gopd = __commonJS({
   }
 });
 
-// node_modules/es-define-property/index.js
+// ../../dms-plugin-roon/bridge/node_modules/es-define-property/index.js
 var require_es_define_property = __commonJS({
-  "node_modules/es-define-property/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/es-define-property/index.js"(exports2, module2) {
     "use strict";
     var $defineProperty = Object.defineProperty || false;
     if ($defineProperty) {
@@ -21178,9 +21178,9 @@ var require_es_define_property = __commonJS({
   }
 });
 
-// node_modules/has-symbols/index.js
+// ../../dms-plugin-roon/bridge/node_modules/has-symbols/index.js
 var require_has_symbols = __commonJS({
-  "node_modules/has-symbols/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/has-symbols/index.js"(exports2, module2) {
     "use strict";
     var origSymbol = typeof Symbol !== "undefined" && Symbol;
     var hasSymbolSham = require_shams();
@@ -21202,26 +21202,26 @@ var require_has_symbols = __commonJS({
   }
 });
 
-// node_modules/get-proto/Reflect.getPrototypeOf.js
+// ../../dms-plugin-roon/bridge/node_modules/get-proto/Reflect.getPrototypeOf.js
 var require_Reflect_getPrototypeOf = __commonJS({
-  "node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect.getPrototypeOf || null;
   }
 });
 
-// node_modules/get-proto/Object.getPrototypeOf.js
+// ../../dms-plugin-roon/bridge/node_modules/get-proto/Object.getPrototypeOf.js
 var require_Object_getPrototypeOf = __commonJS({
-  "node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     var $Object = require_es_object_atoms();
     module2.exports = $Object.getPrototypeOf || null;
   }
 });
 
-// node_modules/function-bind/implementation.js
+// ../../dms-plugin-roon/bridge/node_modules/function-bind/implementation.js
 var require_implementation2 = __commonJS({
-  "node_modules/function-bind/implementation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/function-bind/implementation.js"(exports2, module2) {
     "use strict";
     var ERROR_MESSAGE = "Function.prototype.bind called on incompatible ";
     var toStr = Object.prototype.toString;
@@ -21295,42 +21295,42 @@ var require_implementation2 = __commonJS({
   }
 });
 
-// node_modules/function-bind/index.js
+// ../../dms-plugin-roon/bridge/node_modules/function-bind/index.js
 var require_function_bind = __commonJS({
-  "node_modules/function-bind/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/function-bind/index.js"(exports2, module2) {
     "use strict";
     var implementation = require_implementation2();
     module2.exports = Function.prototype.bind || implementation;
   }
 });
 
-// node_modules/call-bind-apply-helpers/functionCall.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/functionCall.js
 var require_functionCall = __commonJS({
-  "node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.call;
   }
 });
 
-// node_modules/call-bind-apply-helpers/functionApply.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/functionApply.js
 var require_functionApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.apply;
   }
 });
 
-// node_modules/call-bind-apply-helpers/reflectApply.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/reflectApply.js
 var require_reflectApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
   }
 });
 
-// node_modules/call-bind-apply-helpers/actualApply.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/actualApply.js
 var require_actualApply = __commonJS({
-  "node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $apply = require_functionApply();
@@ -21340,9 +21340,9 @@ var require_actualApply = __commonJS({
   }
 });
 
-// node_modules/call-bind-apply-helpers/index.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/index.js
 var require_call_bind_apply_helpers = __commonJS({
-  "node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $TypeError = require_type();
@@ -21357,9 +21357,9 @@ var require_call_bind_apply_helpers = __commonJS({
   }
 });
 
-// node_modules/dunder-proto/get.js
+// ../../dms-plugin-roon/bridge/node_modules/dunder-proto/get.js
 var require_get = __commonJS({
-  "node_modules/dunder-proto/get.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/dunder-proto/get.js"(exports2, module2) {
     "use strict";
     var callBind = require_call_bind_apply_helpers();
     var gOPD = require_gopd();
@@ -21388,9 +21388,9 @@ var require_get = __commonJS({
   }
 });
 
-// node_modules/get-proto/index.js
+// ../../dms-plugin-roon/bridge/node_modules/get-proto/index.js
 var require_get_proto = __commonJS({
-  "node_modules/get-proto/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/get-proto/index.js"(exports2, module2) {
     "use strict";
     var reflectGetProto = require_Reflect_getPrototypeOf();
     var originalGetProto = require_Object_getPrototypeOf();
@@ -21408,9 +21408,9 @@ var require_get_proto = __commonJS({
   }
 });
 
-// node_modules/hasown/index.js
+// ../../dms-plugin-roon/bridge/node_modules/hasown/index.js
 var require_hasown = __commonJS({
-  "node_modules/hasown/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/hasown/index.js"(exports2, module2) {
     "use strict";
     var call = Function.prototype.call;
     var $hasOwn = Object.prototype.hasOwnProperty;
@@ -21419,9 +21419,9 @@ var require_hasown = __commonJS({
   }
 });
 
-// node_modules/get-intrinsic/index.js
+// ../../dms-plugin-roon/bridge/node_modules/get-intrinsic/index.js
 var require_get_intrinsic = __commonJS({
-  "node_modules/get-intrinsic/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/get-intrinsic/index.js"(exports2, module2) {
     "use strict";
     var undefined2;
     var $Object = require_es_object_atoms();
@@ -21750,9 +21750,9 @@ var require_get_intrinsic = __commonJS({
   }
 });
 
-// node_modules/call-bound/index.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bound/index.js
 var require_call_bound = __commonJS({
-  "node_modules/call-bound/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bound/index.js"(exports2, module2) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var callBindBasic = require_call_bind_apply_helpers();
@@ -21773,9 +21773,9 @@ var require_call_bound = __commonJS({
   }
 });
 
-// node_modules/is-arguments/index.js
+// ../../dms-plugin-roon/bridge/node_modules/is-arguments/index.js
 var require_is_arguments = __commonJS({
-  "node_modules/is-arguments/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/is-arguments/index.js"(exports2, module2) {
     "use strict";
     var hasToStringTag = require_shams2()();
     var callBound = require_call_bound();
@@ -21800,9 +21800,9 @@ var require_is_arguments = __commonJS({
   }
 });
 
-// node_modules/define-data-property/index.js
+// ../../dms-plugin-roon/bridge/node_modules/define-data-property/index.js
 var require_define_data_property = __commonJS({
-  "node_modules/define-data-property/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/define-data-property/index.js"(exports2, module2) {
     "use strict";
     var $defineProperty = require_es_define_property();
     var $SyntaxError = require_syntax();
@@ -21848,9 +21848,9 @@ var require_define_data_property = __commonJS({
   }
 });
 
-// node_modules/has-property-descriptors/index.js
+// ../../dms-plugin-roon/bridge/node_modules/has-property-descriptors/index.js
 var require_has_property_descriptors = __commonJS({
-  "node_modules/has-property-descriptors/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/has-property-descriptors/index.js"(exports2, module2) {
     "use strict";
     var $defineProperty = require_es_define_property();
     var hasPropertyDescriptors = /* @__PURE__ */ __name(function hasPropertyDescriptors2() {
@@ -21870,9 +21870,9 @@ var require_has_property_descriptors = __commonJS({
   }
 });
 
-// node_modules/define-properties/index.js
+// ../../dms-plugin-roon/bridge/node_modules/define-properties/index.js
 var require_define_properties = __commonJS({
-  "node_modules/define-properties/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/define-properties/index.js"(exports2, module2) {
     "use strict";
     var keys = require_object_keys();
     var hasSymbols = typeof Symbol === "function" && typeof /* @__PURE__ */ Symbol("foo") === "symbol";
@@ -21914,9 +21914,9 @@ var require_define_properties = __commonJS({
   }
 });
 
-// node_modules/set-function-length/index.js
+// ../../dms-plugin-roon/bridge/node_modules/set-function-length/index.js
 var require_set_function_length = __commonJS({
-  "node_modules/set-function-length/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/set-function-length/index.js"(exports2, module2) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var define2 = require_define_data_property();
@@ -21967,9 +21967,9 @@ var require_set_function_length = __commonJS({
   }
 });
 
-// node_modules/call-bind-apply-helpers/applyBind.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/applyBind.js
 var require_applyBind = __commonJS({
-  "node_modules/call-bind-apply-helpers/applyBind.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind-apply-helpers/applyBind.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $apply = require_functionApply();
@@ -21980,9 +21980,9 @@ var require_applyBind = __commonJS({
   }
 });
 
-// node_modules/call-bind/index.js
+// ../../dms-plugin-roon/bridge/node_modules/call-bind/index.js
 var require_call_bind = __commonJS({
-  "node_modules/call-bind/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/call-bind/index.js"(exports2, module2) {
     "use strict";
     var setFunctionLength = require_set_function_length();
     var $defineProperty = require_es_define_property();
@@ -22005,9 +22005,9 @@ var require_call_bind = __commonJS({
   }
 });
 
-// node_modules/object-is/implementation.js
+// ../../dms-plugin-roon/bridge/node_modules/object-is/implementation.js
 var require_implementation3 = __commonJS({
-  "node_modules/object-is/implementation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-is/implementation.js"(exports2, module2) {
     "use strict";
     var numberIsNaN = /* @__PURE__ */ __name(function(value) {
       return value !== value;
@@ -22027,9 +22027,9 @@ var require_implementation3 = __commonJS({
   }
 });
 
-// node_modules/object-is/polyfill.js
+// ../../dms-plugin-roon/bridge/node_modules/object-is/polyfill.js
 var require_polyfill = __commonJS({
-  "node_modules/object-is/polyfill.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-is/polyfill.js"(exports2, module2) {
     "use strict";
     var implementation = require_implementation3();
     module2.exports = /* @__PURE__ */ __name(function getPolyfill() {
@@ -22038,9 +22038,9 @@ var require_polyfill = __commonJS({
   }
 });
 
-// node_modules/object-is/shim.js
+// ../../dms-plugin-roon/bridge/node_modules/object-is/shim.js
 var require_shim = __commonJS({
-  "node_modules/object-is/shim.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-is/shim.js"(exports2, module2) {
     "use strict";
     var getPolyfill = require_polyfill();
     var define2 = require_define_properties();
@@ -22056,9 +22056,9 @@ var require_shim = __commonJS({
   }
 });
 
-// node_modules/object-is/index.js
+// ../../dms-plugin-roon/bridge/node_modules/object-is/index.js
 var require_object_is = __commonJS({
-  "node_modules/object-is/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/object-is/index.js"(exports2, module2) {
     "use strict";
     var define2 = require_define_properties();
     var callBind = require_call_bind();
@@ -22075,9 +22075,9 @@ var require_object_is = __commonJS({
   }
 });
 
-// node_modules/is-regex/index.js
+// ../../dms-plugin-roon/bridge/node_modules/is-regex/index.js
 var require_is_regex = __commonJS({
-  "node_modules/is-regex/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/is-regex/index.js"(exports2, module2) {
     "use strict";
     var callBound = require_call_bound();
     var hasToStringTag = require_shams2()();
@@ -22144,9 +22144,9 @@ var require_is_regex = __commonJS({
   }
 });
 
-// node_modules/functions-have-names/index.js
+// ../../dms-plugin-roon/bridge/node_modules/functions-have-names/index.js
 var require_functions_have_names = __commonJS({
-  "node_modules/functions-have-names/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/functions-have-names/index.js"(exports2, module2) {
     "use strict";
     var functionsHaveNames = /* @__PURE__ */ __name(function functionsHaveNames2() {
       return typeof (/* @__PURE__ */ __name(function f() {
@@ -22177,9 +22177,9 @@ var require_functions_have_names = __commonJS({
   }
 });
 
-// node_modules/set-function-name/index.js
+// ../../dms-plugin-roon/bridge/node_modules/set-function-name/index.js
 var require_set_function_name = __commonJS({
-  "node_modules/set-function-name/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/set-function-name/index.js"(exports2, module2) {
     "use strict";
     var define2 = require_define_data_property();
     var hasDescriptors = require_has_property_descriptors()();
@@ -22214,9 +22214,9 @@ var require_set_function_name = __commonJS({
   }
 });
 
-// node_modules/regexp.prototype.flags/implementation.js
+// ../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/implementation.js
 var require_implementation4 = __commonJS({
-  "node_modules/regexp.prototype.flags/implementation.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/implementation.js"(exports2, module2) {
     "use strict";
     var setFunctionName = require_set_function_name();
     var $TypeError = require_type();
@@ -22255,9 +22255,9 @@ var require_implementation4 = __commonJS({
   }
 });
 
-// node_modules/regexp.prototype.flags/polyfill.js
+// ../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/polyfill.js
 var require_polyfill2 = __commonJS({
-  "node_modules/regexp.prototype.flags/polyfill.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/polyfill.js"(exports2, module2) {
     "use strict";
     var implementation = require_implementation4();
     var supportsDescriptors = require_define_properties().supportsDescriptors;
@@ -22289,9 +22289,9 @@ var require_polyfill2 = __commonJS({
   }
 });
 
-// node_modules/regexp.prototype.flags/shim.js
+// ../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/shim.js
 var require_shim2 = __commonJS({
-  "node_modules/regexp.prototype.flags/shim.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/shim.js"(exports2, module2) {
     "use strict";
     var supportsDescriptors = require_define_properties().supportsDescriptors;
     var getPolyfill = require_polyfill2();
@@ -22319,9 +22319,9 @@ var require_shim2 = __commonJS({
   }
 });
 
-// node_modules/regexp.prototype.flags/index.js
+// ../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/index.js
 var require_regexp_prototype = __commonJS({
-  "node_modules/regexp.prototype.flags/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/regexp.prototype.flags/index.js"(exports2, module2) {
     "use strict";
     var define2 = require_define_properties();
     var callBind = require_call_bind();
@@ -22338,9 +22338,9 @@ var require_regexp_prototype = __commonJS({
   }
 });
 
-// node_modules/is-date-object/index.js
+// ../../dms-plugin-roon/bridge/node_modules/is-date-object/index.js
 var require_is_date_object = __commonJS({
-  "node_modules/is-date-object/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/is-date-object/index.js"(exports2, module2) {
     "use strict";
     var callBound = require_call_bound();
     var getDay = callBound("Date.prototype.getDay");
@@ -22364,9 +22364,9 @@ var require_is_date_object = __commonJS({
   }
 });
 
-// node_modules/deep-equal/index.js
+// ../../dms-plugin-roon/bridge/node_modules/deep-equal/index.js
 var require_deep_equal = __commonJS({
-  "node_modules/deep-equal/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/deep-equal/index.js"(exports2, module2) {
     var objectKeys = require_object_keys();
     var isArguments = require_is_arguments();
     var is = require_object_is();
@@ -22475,9 +22475,9 @@ var require_deep_equal = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/constants.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/constants.js
 var require_constants3 = __commonJS({
-  "node_modules/mpris-service/dist/constants.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/constants.js"(exports2, module2) {
     var constants = {
       PLAYBACK_STATUS_PLAYING: "Playing",
       PLAYBACK_STATUS_PAUSED: "Paused",
@@ -22498,9 +22498,9 @@ var require_constants3 = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/mpris-interface.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/mpris-interface.js
 var require_mpris_interface = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/mpris-interface.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/mpris-interface.js"(exports2, module2) {
     var dbus = require_dbus_next();
     var Variant = dbus.Variant;
     var types = require_types();
@@ -22559,9 +22559,9 @@ var require_mpris_interface = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/player.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/player.js
 var require_player = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/player.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/player.js"(exports2, module2) {
     function _decorate(decorators, factory, superClass, mixins) {
       var api = _getDecoratorsApi();
       if (mixins) {
@@ -23269,9 +23269,9 @@ var require_player = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/root.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/root.js
 var require_root = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/root.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/root.js"(exports2, module2) {
     function _decorate(decorators, factory, superClass, mixins) {
       var api = _getDecoratorsApi();
       if (mixins) {
@@ -23789,9 +23789,9 @@ var require_root = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/playlists.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/playlists.js
 var require_playlists = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/playlists.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/playlists.js"(exports2, module2) {
     function _decorate(decorators, factory, superClass, mixins) {
       var api = _getDecoratorsApi();
       if (mixins) {
@@ -24232,9 +24232,9 @@ var require_playlists = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/interfaces/tracklist.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/tracklist.js
 var require_tracklist = __commonJS({
-  "node_modules/mpris-service/dist/interfaces/tracklist.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/interfaces/tracklist.js"(exports2, module2) {
     function _decorate(decorators, factory, superClass, mixins) {
       var api = _getDecoratorsApi();
       if (mixins) {
@@ -24696,9 +24696,9 @@ var require_tracklist = __commonJS({
   }
 });
 
-// node_modules/mpris-service/dist/index.js
+// ../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/mpris-service/dist/index.js"(exports2, module2) {
+  "../../dms-plugin-roon/bridge/node_modules/mpris-service/dist/index.js"(exports2, module2) {
     require_source_map_support().install();
     var events = require("events");
     var util = require("util");
@@ -24992,6 +24992,11 @@ var require_mpris = __commonJS({
           this.player.seeked(Math.round(this._seekBase * 1e6));
         }
       }
+      // Loom's mini state (loomd), or null when Loom is gone: its names for the same zone.
+      setLoomState(st) {
+        this._loom = st || null;
+        this.update();
+      }
       update() {
         const p = this.player;
         if (!p) return;
@@ -25038,12 +25043,15 @@ var require_mpris = __commonJS({
         }
         if (np) {
           const trackId = crypto.createHash("sha1").update(`${z.zoneId}|${np.imageKey}|${np.title}|${np.artist}`).digest("hex").slice(0, 16);
+          const ls = this._loom;
+          const loomNp = ls && ls.zoneId === z.zoneId && ls.nowPlaying ? ls.nowPlaying : null;
+          const loomArtists = loomNp && Array.isArray(loomNp.mainPerformers) ? loomNp.mainPerformers.map((x) => x && x.name || "").filter((n) => n.length > 0) : [];
           const meta = {
             "mpris:trackid": p.objectPath("track/" + trackId),
             "mpris:length": Math.round((np.length || 0) * 1e6),
             "xesam:title": np.title,
-            "xesam:album": np.album,
-            "xesam:artist": np.artist ? np.artist.split(" / ") : []
+            "xesam:album": loomNp && loomNp.albumTitle ? loomNp.albumTitle : np.album,
+            "xesam:artist": loomArtists.length > 0 ? loomArtists : np.artist ? np.artist.split(" / ") : []
           };
           const art = this.bridge.artUrl(np.imageKey, 600);
           if (art) meta["mpris:artUrl"] = art;
@@ -25798,9 +25806,13 @@ function main() {
   const loom = new LoomClient(log);
   loom.on("state", (st) => {
     proto.send({ type: "loom_state", connected: true, ...st });
+    mpris.setLoomState(st);
     if (typeof st.manualCoreHost === "string") bridge.setLoomHost(st.manualCoreHost);
   });
-  loom.on("disconnected", () => proto.send({ type: "loom_state", connected: false }));
+  loom.on("disconnected", () => {
+    proto.send({ type: "loom_state", connected: false });
+    mpris.setLoomState(null);
+  });
   loom.on("searchResult", (res) => proto.send({ type: "loom_search_result", id: res.id, results: res.results }));
   let mprisWanted = false;
   let queueWanted = false;
