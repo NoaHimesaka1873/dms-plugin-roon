@@ -23,7 +23,7 @@ Item {
     readonly property real topHeight: height - bottomHeight - gap
     // Text height for a one-line title with the zone line, so the layout choice doesn't depend on the layout it picks.
     readonly property real infoEstimate: (Theme.fontSizeXLarge + Theme.fontSizeLarge + Theme.fontSizeMedium) * 1.35 + Theme.spacingXXS * 3
-        + (RoonService.selectedZone ? Theme.fontSizeSmall * 1.35 + Theme.spacingXS : 0)
+        + (RoonService.selectedZone ? Theme.fontSizeSmall * 1.35 * 2 + Theme.spacingXS + Theme.spacingXXS : 0)
     readonly property real stackedArt: Math.min(width, topHeight - infoEstimate - gap)
     readonly property real besideArt: Math.min(topHeight, width - sideMinWidth - gap * 1.5)
     readonly property bool vertical: stackedArt > besideArt
@@ -110,14 +110,17 @@ Item {
                 maximumLineCount: 1
             }
 
-            Item {
+            // The zone with its speaker icon, then the track's format and the signal path quality ("High quality",
+            // "Lossless", ...; loomd sends no label while the path is inactive) on their own line, so a long zone name
+            // (a hostname) never cuts them off.
+            Column {
                 width: parent.width
-                height: zoneText.implicitHeight + Theme.spacingXS
+                topPadding: Theme.spacingXS
+                spacing: Theme.spacingXXS
                 visible: RoonService.selectedZone !== null
 
                 Row {
                     x: root.vertical ? Math.max(0, (parent.width - width) / 2) : 0
-                    y: Theme.spacingXS
                     width: Math.min(parent.width, zoneIcon.width + spacing + zoneText.implicitWidth)
                     spacing: Theme.spacingXS
 
@@ -133,14 +136,7 @@ Item {
                         id: zoneText
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - zoneIcon.width - parent.spacing
-                        // Zone, the track's format and the signal path quality ("High quality", "Lossless", ...; loomd
-                        // sends no label while the path is inactive).
-                        text: {
-                            const z = RoonService.selectedZone ? RoonService.selectedZone.name : "";
-                            const fmt = RoonService.loomSameZone ? (RoonService.loomNowPlaying.format || "") : "";
-                            const q = RoonService.loomSameZone && RoonService.loomSignalPath ? (RoonService.loomSignalPath.label || "") : "";
-                            return [z, fmt, q].filter(s => s !== "").join(" · ");
-                        }
+                        text: RoonService.selectedZone ? RoonService.selectedZone.name : ""
                         font.pixelSize: Theme.fontSizeSmall
                         color: root.accentColor
                         elide: Text.ElideRight
@@ -148,8 +144,24 @@ Item {
                         maximumLineCount: 1
                     }
                 }
-            }
 
+                StyledText {
+                    // Under the zone name, past the icon.
+                    x: root.vertical ? Math.max(0, (parent.width - width) / 2) : zoneIcon.width + Theme.spacingXS
+                    width: Math.min(implicitWidth, parent.width - (root.vertical ? 0 : x))
+                    visible: text.length > 0
+                    text: {
+                        const fmt = RoonService.loomSameZone ? (RoonService.loomNowPlaying.format || "") : "";
+                        const q = RoonService.loomSameZone && RoonService.loomSignalPath ? (RoonService.loomSignalPath.label || "") : "";
+                        return [fmt, q].filter(s => s !== "").join(" · ");
+                    }
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: root.mutedColor
+                    elide: Text.ElideRight
+                    wrapMode: Text.NoWrap
+                    maximumLineCount: 1
+                }
+            }
         }
     }
 

@@ -16,6 +16,9 @@ Item {
     readonly property bool muted: hasVolume && !!volume.isMuted
     readonly property string unit: hasVolume && volume.type === "db" ? " dB" : ""
     property bool _syncing: false
+    // Without the output's name line (where the name shows elsewhere, as in the control center): the value sits at the
+    // end of the slider row.
+    property bool showName: true
 
     implicitHeight: hasVolume ? controls.height : 24
 
@@ -79,14 +82,15 @@ Item {
         Column {
             id: controls
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 32 - Theme.spacingS
-            height: labelRow.height + (root.incremental ? incRow.height : slider.height)
+            width: parent.width - 32 - Theme.spacingS - (valueTail.visible ? valueTail.width + Theme.spacingS : 0)
+            height: (labelRow.visible ? labelRow.height : 0) + (root.incremental ? incRow.height : slider.height)
             spacing: 0
 
             Row {
                 id: labelRow
                 width: parent.width
-                height: 18
+                height: visible ? 18 : 0
+                visible: root.showName
 
                 StyledText {
                     width: parent.width - valueLabel.width
@@ -143,6 +147,17 @@ Item {
                     onClicked: RoonService.volumeStep(root.output.outputId, 1)
                 }
             }
+        }
+
+        StyledText {
+            id: valueTail
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !root.showName && !root.incremental && root.hasVolume
+            width: 40
+            horizontalAlignment: Text.AlignRight
+            text: visible ? root.fmt(slider.isDragging ? slider.value * root.step : root.volume.value) : ""
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.surfaceText
         }
     }
 }

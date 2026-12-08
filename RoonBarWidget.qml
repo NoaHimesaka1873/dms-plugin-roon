@@ -6,6 +6,7 @@ import qs.Services
 import qs.DCommon.Widgets
 import qs.Widgets
 import qs.Modules.Plugins
+import qs.Modules.ControlCenter.Widgets
 import "./services"
 import "./components"
 
@@ -127,53 +128,142 @@ PluginComponent {
     ccWidgetIsActive: RoonService.isPlaying
     ccWidgetIsToggle: true
     onCcWidgetToggled: RoonService.playPause()
-    ccDetailHeight: 250
+    // The detail panel follows DMS's own control-center details (Audio Output): a group with what is playing (cover,
+    // texts, seek bar, transport) and the volume, then the zones as selectable rows, the shown zone highlighted.
+    ccDetailHeight: Math.min(480, 268 + Math.max(1, RoonService.zones.length) * 60)
     ccDetailContent: Component {
-        Column {
+        DFlickable {
+            id: ccFlick
             width: parent.width
-            spacing: Theme.spacingS
+            height: parent.height
+            contentHeight: ccColumn.height
+            clip: true
 
-            NowPlayingCard {
-                width: parent.width
-                compact: true
-                artSize: 64
-            }
-
-            TransportControls {
-                width: parent.width
-                playSize: 44
-                sideSize: 36
-            }
-
-            VolumeRow {
-                width: parent.width
-                output: RoonService.primaryOutput
-            }
-
-            Row {
-                width: parent.width
+            Column {
+                id: ccColumn
+                width: ccFlick.width
                 spacing: Theme.spacingS
 
-                DDropdown {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 36 - Theme.spacingS
-                    compactMode: true
-                    options: RoonService.zones.map(z => z.name)
-                    currentValue: RoonService.selectedZone ? RoonService.selectedZone.name : ""
-                    onValueChanged: value => {
-                        const z = RoonService.zones.find(zz => zz.name === value);
-                        if (z)
-                            RoonService.selectZone(z.zoneId);
+                CcGroup {
+                    width: parent.width
+
+                    Item {
+                        width: parent.width
+                        height: ccNowPlaying.height
+
+                        Column {
+                            id: ccNowPlaying
+                            width: parent.width
+                            spacing: Theme.spacingS
+
+                            Row {
+                                width: parent.width
+                                spacing: Theme.spacingM
+
+                                RoonArt {
+                                    id: ccArt
+                                    width: 64
+                                    height: 64
+                                    radius: Theme.cornerRadius
+                                    source: RoonService.hasTrack ? RoonService.nowPlayingArtUrl(128) : ""
+                                }
+
+                                Column {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - ccArt.width - ccOpen.width - parent.spacing * 2
+                                    spacing: Theme.spacingXXS
+
+                                    StyledText {
+                                        width: parent.width
+                                        text: RoonService.hasTrack ? RoonService.title : (RoonService.selectedZone ? "Nothing playing" : "No zone selected")
+                                        font.pixelSize: Theme.fontSizeLarge
+                                        font.weight: Font.Medium
+                                        color: Theme.surfaceText
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
+                                    StyledText {
+                                        width: parent.width
+                                        visible: text.length > 0
+                                        text: RoonService.artist
+                                        font.pixelSize: Theme.fontSizeMedium
+                                        color: Theme.surfaceText
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
+                                    StyledText {
+                                        width: parent.width
+                                        visible: text.length > 0
+                                        text: RoonService.album
+                                        font.pixelSize: Theme.fontSizeSmall
+                                        color: Theme.surfaceVariantText
+                                        elide: Text.ElideRight
+                                        maximumLineCount: 1
+                                    }
+                                }
+
+                                DActionButton {
+                                    id: ccOpen
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    iconName: "open_in_new"
+                                    buttonSize: 36
+                                    visible: RoonService.roonAppAvailable
+                                    width: visible ? 36 : 0
+                                    tooltipText: "Open " + RoonService.appName
+                                    onClicked: RoonService.openRoonApp()
+                                }
+                            }
+
+                            SeekBar {
+                                width: parent.width
+                                visible: RoonService.hasTrack
+                                waveHeight: 24
+                            }
+
+                            TransportControls {
+                                width: parent.width
+                                playSize: 44
+                                sideSize: 36
+                            }
+
+                            VolumeRow {
+                                width: parent.width
+                                visible: RoonService.primaryOutput !== null
+                                output: RoonService.primaryOutput
+                                showName: false
+                            }
+                        }
                     }
                 }
 
-                DActionButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: "open_in_new"
-                    buttonSize: 36
-                    visible: RoonService.roonAppAvailable
-                    tooltipText: "Open " + RoonService.appName
-                    onClicked: RoonService.openRoonApp()
+                CcSectionLabel {
+                    text: "Zones"
+                    visible: RoonService.zones.length > 0
+                }
+
+                CcGroup {
+                    width: parent.width
+                    visible: RoonService.zones.length > 0
+
+                    Repeater {
+                        model: RoonService.zones
+
+                        CcListRow {
+                            required property var modelData
+                            readonly property var np: modelData.nowPlaying
+
+                            iconName: (modelData.outputs || []).length > 1 ? "speaker_group" : "speaker"
+                            title: modelData.name
+                            subtitle: {
+                                const st = modelData.state === "playing" ? "Playing" : modelData.state === "paused" ? "Paused"
+                                         : modelData.state === "loading" ? "Loading" : "Idle";
+                                return np && np.title ? st + " · " + np.title : st;
+                            }
+                            active: modelData.zoneId === RoonService.selectedZoneId
+                            clickable: true
+                            onClicked: RoonService.selectZone(modelData.zoneId)
+                        }
+                    }
                 }
             }
         }
