@@ -24,6 +24,12 @@ DashTabComponent {
             action: () => RoonService.openRoonApp()
         },
         {
+            label: RoonService.arcMode ? "Show Roon" : "Show ARC",
+            iconName: "swap_horiz",
+            visible: RoonService.bothSources,
+            action: () => RoonService.setSource(RoonService.arcMode ? "roon" : "arc")
+        },
+        {
             label: "Plugin settings",
             iconName: "settings",
             action: () => PopoutService.openSettingsWithTab("plugins")
@@ -197,8 +203,14 @@ DashTabComponent {
             title: "Zones"
             pad: Theme.spacingS
 
+            SourceToggle {
+                id: sourceToggle
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
+
             ZonePicker {
                 anchors.fill: parent
+                anchors.topMargin: sourceToggle.visible ? sourceToggle.height + Theme.spacingS : 0
             }
         }
     }

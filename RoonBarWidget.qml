@@ -117,7 +117,7 @@ PluginComponent {
 
     // --- Control Center tile --------------------------------------------------
     ccWidgetIcon: RoonService.isPlaying ? "pause_circle" : "play_circle"
-    ccWidgetPrimaryText: "Roon"
+    ccWidgetPrimaryText: RoonService.sourceName
     ccWidgetSecondaryText: {
         if (!RoonService.paired)
             return RoonService.statusMessage || "Not connected";
@@ -130,7 +130,7 @@ PluginComponent {
     onCcWidgetToggled: RoonService.playPause()
     // The detail panel follows DMS's own control-center details (Audio Output): a group with what is playing (cover,
     // texts, seek bar, transport) and the volume, then the zones as selectable rows, the shown zone highlighted.
-    ccDetailHeight: Math.min(480, 268 + Math.max(1, RoonService.zones.length) * 60)
+    ccDetailHeight: Math.min(480, (RoonService.arcMode ? 236 : 268 + Math.max(1, RoonService.zones.length) * 60) + (RoonService.bothSources ? 40 : 0))
     ccDetailContent: Component {
         DFlickable {
             id: ccFlick
@@ -143,6 +143,10 @@ PluginComponent {
                 id: ccColumn
                 width: ccFlick.width
                 spacing: Theme.spacingS
+
+                SourceToggle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
 
                 CcGroup {
                     width: parent.width
@@ -238,12 +242,12 @@ PluginComponent {
 
                 CcSectionLabel {
                     text: "Zones"
-                    visible: RoonService.zones.length > 0
+                    visible: RoonService.zones.length > 0 && !RoonService.arcMode
                 }
 
                 CcGroup {
                     width: parent.width
-                    visible: RoonService.zones.length > 0
+                    visible: RoonService.zones.length > 0 && !RoonService.arcMode
 
                     Repeater {
                         model: RoonService.zones
@@ -539,11 +543,23 @@ PluginComponent {
 
             // Wordmark in place of the header title text.
             RoonGlyph {
+                id: wordmark
                 x: Theme.spacingS
                 y: (popoutColumn.headerHeight - height) / 2
                 z: 2
                 cropped: true
                 size: 20
+                color: Theme.surfaceText
+            }
+
+            StyledText {
+                x: wordmark.x + wordmark.width + Theme.spacingS
+                y: (popoutColumn.headerHeight - height) / 2
+                z: 2
+                visible: RoonService.arcMode && !RoonService.bothSources
+                text: "ARC"
+                font.pixelSize: Theme.fontSizeLarge
+                font.weight: Font.Medium
                 color: Theme.surfaceText
             }
 
@@ -555,6 +571,8 @@ PluginComponent {
             closePopout: popoutRoot.closePopout
 
             property int currentTab: root.requestedTab
+            // ARC plays on this machine only, so it has no Zones tab.
+            readonly property int shownTab: RoonService.arcMode && currentTab === 3 ? 0 : currentTab
 
             Connections {
                 target: root
@@ -565,7 +583,11 @@ PluginComponent {
 
             headerActions: Component {
                 Row {
-                spacing: Theme.spacingXS
+                spacing: Theme.spacingS
+
+                SourceToggle {
+                    anchors.verticalCenter: parent.verticalCenter
+                }
 
                 DActionButton {
                     anchors.verticalCenter: parent.verticalCenter
@@ -599,13 +621,13 @@ PluginComponent {
                         id: tabs
                         width: parent.width
                         tabHeight: 56
-                        currentIndex: popoutColumn.currentTab
+                        currentIndex: popoutColumn.shownTab
                         model: [
                             { text: "Playing", icon: "play_circle" },
                             { text: "Queue", icon: "queue_music" },
                             { text: "Browse", icon: "library_music" },
                             { text: "Zones", icon: "speaker_group" }
-                        ]
+                        ].slice(0, RoonService.arcMode ? 3 : 4)
                         onTabClicked: index => popoutColumn.currentTab = index
                     }
 
@@ -613,7 +635,7 @@ PluginComponent {
                         id: tabLoader
                         width: parent.width
                         sourceComponent: {
-                            switch (popoutColumn.currentTab) {
+                            switch (popoutColumn.shownTab) {
                             case 1:
                                 return queueTab;
                             case 2:

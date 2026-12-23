@@ -43,6 +43,17 @@ QtObject {
             root.requestUpdate();
         }
 
+        // The results were the other source's.
+        function onSourceChanged() {
+            root.lastSentQuery = "\x00";
+            root.searchDebounce.restart();
+            root.requestUpdate();
+        }
+
+        function onBothSourcesChanged() {
+            root.requestUpdate();
+        }
+
         function onCoreConnected() {
             root.searchDebounce.restart();
             root.requestUpdate();
@@ -113,9 +124,13 @@ QtObject {
     function shortcutItems() {
         const items = [];
         const zone = RoonService.selectedZone;
+        if (RoonService.bothSources) {
+            const other = RoonService.arcMode ? "Roon" : "ARC";
+            items.push({ name: "Show " + other, icon: "material:swap_horiz", comment: "Now on " + RoonService.sourceName, action: "roon-cmd:source", categories: ["Roon"], _preScored: 955 });
+        }
         if (!RoonService.paired) {
             items.push({
-                name: RoonService.connectionState === "unauthorized" ? "Enable " + RoonService.extensionName + " in Roon → Settings → Extensions" : "Roon is not connected",
+                name: RoonService.connectionState === "unauthorized" ? "Enable " + RoonService.extensionName + " in Roon → Settings → Extensions" : RoonService.sourceName + " is not connected",
                 icon: "material:cloud_off",
                 comment: RoonService.statusMessage,
                 action: RoonService.connectionState === "unauthorized" ? (RoonService.roonInstalled ? "roon-cmd:open-roon" : "none")
@@ -146,7 +161,7 @@ QtObject {
         });
         items.push({ name: "Next track", icon: "material:skip_next", comment: "", action: "roon-cmd:next", categories: ["Roon"], _preScored: 980 });
         items.push({ name: "Previous track", icon: "material:skip_previous", comment: "", action: "roon-cmd:previous", categories: ["Roon"], _preScored: 970 });
-        items.push({ name: "Browse library", icon: "material:library_music", comment: "Open the Roon library browser", action: "roon-cmd:browse", categories: ["Roon"], _preScored: 965 });
+        items.push({ name: "Browse library", icon: "material:library_music", comment: "Open the " + RoonService.sourceName + " library browser", action: "roon-cmd:browse", categories: ["Roon"], _preScored: 965 });
         // Loom acts on its own zone's track: offer these only while that is the zone shown here.
         if (RoonService.loomSameZone && RoonService.hasTrack) {
             const fav = !!RoonService.loomNowPlaying.favorite;
@@ -155,7 +170,8 @@ QtObject {
         }
         if (RoonService.roonAppAvailable)
             items.push({ name: "Open " + RoonService.appName, icon: "material:open_in_new", comment: "Focus or launch " + RoonService.appName, action: "roon-cmd:open", categories: ["Roon"], _preScored: 960 });
-        RoonService.zones.forEach((z, i) => {
+        // ARC's only zone is this machine.
+        (RoonService.arcMode ? [] : RoonService.zones).forEach((z, i) => {
             items.push({
                 name: (z.zoneId === RoonService.selectedZoneId ? "● " : "") + z.name,
                 icon: "material:speaker",
@@ -183,7 +199,7 @@ QtObject {
         }
         if (RoonService.searchLoading || q !== lastSentQuery || RoonService.searchQuery !== q) {
             return [{
-                name: "Searching Roon…",
+                name: "Searching " + RoonService.sourceName + "…",
                 icon: "material:hourglass_empty",
                 comment: q,
                 action: "none",
@@ -192,12 +208,13 @@ QtObject {
             }];
         }
         const items = [];
+        const loom = RoonService.arcMode ? "Loom ARC" : "Loom";
         let rank = 1000;
         if (RoonService.useLoom) {
             items.push({
-                name: "Search \"" + q + "\" in Loom",
+                name: "Search \"" + q + "\" in " + RoonService.appName,
                 icon: "material:open_in_new",
-                comment: "Open Loom Unified Search",
+                comment: "Open " + RoonService.appName + "'s search",
                 action: "loom-search:" + q,
                 categories: ["Loom"],
                 keywords: [q],
@@ -210,7 +227,7 @@ QtObject {
                 items.push({
                     name: a.title || "",
                     icon: "material:album",
-                    comment: (a.artist ? a.artist + " · " : "") + "Album · Open in Loom",
+                    comment: (a.artist ? a.artist + " · " : "") + "Album · Open in " + loom,
                     action: "loom-album:" + a.key,
                     categories: ["Albums"],
                     keywords: [q],
@@ -221,7 +238,7 @@ QtObject {
                 items.push({
                     name: p.title || p.name || "",
                     icon: "material:person",
-                    comment: "Artist · Open in Loom",
+                    comment: "Artist · Open in " + loom,
                     action: "loom-artist:" + p.key,
                     categories: ["Artists"],
                     keywords: [q],
@@ -274,6 +291,9 @@ QtObject {
         case "open-roon":
             RoonService.openRoonDesktop();
             break;
+        case "source":
+            RoonService.setSource(RoonService.arcMode ? "roon" : "arc");
+            break;
         case "popout":
             RoonService.popoutRequested();
             break;
@@ -295,7 +315,7 @@ QtObject {
         const zone = RoonService.selectedZone;
         RoonService.playRef(ref, mode, (ok, data) => {
             if (ok)
-                ToastService.showInfo("Roon", (data && data.action ? data.action : "Playing") + (zone ? " on " + zone.name : ""));
+                ToastService.showInfo(RoonService.sourceName, (data && data.action ? data.action : "Playing") + (zone ? " on " + zone.name : ""));
         });
     }
 

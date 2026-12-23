@@ -61,7 +61,7 @@ DesktopPluginComponent {
 
             StyledText {
                 width: parent.width
-                text: RoonService.hasTrack ? RoonService.title : "Roon · idle"
+                text: RoonService.hasTrack ? RoonService.title : RoonService.sourceName + " · idle"
                 font.pixelSize: Math.max(Theme.fontSizeMedium, Math.min(Theme.fontSizeXLarge, root.height * 0.16))
                 font.weight: Font.Bold
                 color: Theme.surfaceText
@@ -133,7 +133,7 @@ DesktopPluginComponent {
 
             StyledText {
                 width: parent.width
-                text: RoonService.hasTrack ? RoonService.title : "Roon · idle"
+                text: RoonService.hasTrack ? RoonService.title : RoonService.sourceName + " · idle"
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Font.Bold
                 color: Theme.surfaceText

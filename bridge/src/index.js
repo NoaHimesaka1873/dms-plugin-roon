@@ -10,9 +10,14 @@ const { BrowseSessions } = require("./browse");
 const { MprisBridge } = require("./mpris");
 const { RoonDisplay, LyricsStore } = require("./lyrics");
 const { LoomClient, readLoomManualHost } = require("./loom");
+const { ArcClient, ARC_ZONE } = require("./arc");
+const { ArcBrowse } = require("./arc-browse");
+const { pickSource } = require("./source");
 const { hostExtensionId, hostDisplayName } = require("./identity");
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
+// How long Roon may be away (a Core starting up or reconnecting) before the plugin moves on to ARC by itself.
+const ROON_GONE_MS = 10000;
 
 function usage() {
   return [
@@ -150,36 +155,115 @@ function main() {
   const mpris = new MprisBridge(bridge, log);
   const display = opts.displayZone ? new RoonDisplay({ stateDir: opts.stateDir, log }) : null;
   const loom = new LoomClient(log);
+  const arc = new ArcClient(log);
+  const arcBrowse = new ArcBrowse(arc);
+
+  // The shown source. Everything the QML gets about zones, queue, lyrics and Loom is the shown source's; the other one
+  // stays connected and quiet. ARC is off until the QML asks (set_source): a shell still running the plugin's older QML
+  // sees Roon only, as before.
+  let source = "roon";
+  let choice = null;
+  let roonGone = false;
+  let roonGoneTimer = null;
+  const roonPaired = () => bridge.status.state === "paired";
+  const api = () => (source === "arc" ? arc : bridge);
+  const library = () => (source === "arc" ? arcBrowse : browse);
+  const sendMpris = () => proto.send({ type: "mpris", active: mpris.active, busName: "org.mpris.MediaPlayer2.roon" });
+  const loomStateNow = () => (source === "arc" ? (arc.connected ? arc.loomState() : null) : loom.state);
+  const sendLoomState = (st) => proto.send({ type: "loom_state", connected: !!st, ...(st || {}) });
+  const sendSources = () => proto.send({ type: "sources", active: source, roon: roonPaired(), arc: choice !== null && arc.available });
+
+  const watchRoon = () => {
+    clearTimeout(roonGoneTimer);
+    roonGoneTimer = null;
+    if (roonPaired()) {
+      roonGone = false;
+    } else if (!roonGone) {
+      roonGoneTimer = setTimeout(() => {
+        roonGone = true;
+        updateSource();
+      }, ROON_GONE_MS);
+    }
+  };
+
+  function updateSource() {
+    if (choice === null || shuttingDown) return;
+    const next = pickSource({ choice, roon: roonPaired(), arc: arc.available, roonGone });
+    if (next === source) return sendSources();
+    source = next;
+    log("info", `source: ${source}`);
+    bridge.stopQueue();
+    arc.stopQueue();
+    sendSources();
+    proto.send({ type: "status", ...api().status });
+    sendLoomState(loomStateNow());
+    proto.send({ type: "zones", zones: api().normalizedZones() });
+    arc.setActive(source === "arc");
+    subscribeQueue();
+    updateMpris();
+  }
+
+  // arcd has an MPRIS player of its own, so the bridge's only stands for a Roon zone that is shown.
+  function updateMpris() {
+    const before = mpris.active;
+    if (mprisWanted && source === "roon" && bridge.selectedZoneId && bridge.transport) mpris.enable();
+    else mpris.disable();
+    if (mpris.active !== before) sendMpris();
+  }
+
+  function subscribeQueue() {
+    if (!queueWanted) return;
+    if (source === "arc") arc.subscribeQueue(queueMax);
+    else if (bridge.selectedZoneId && bridge.transport) bridge.subscribeQueue(bridge.selectedZoneId, queueMax);
+  }
+
+  // An event of one source goes to the QML while that source is the shown one.
+  const show = (from, emitter, event, send) => emitter.on(event, (x) => {
+    if (source === from) send(x);
+  });
+  for (const [from, emitter] of [["roon", bridge], ["arc", arc]]) {
+    show(from, emitter, "status", (s) => proto.send({ type: "status", ...s }));
+    show(from, emitter, "zones", (zones) => proto.send({ type: "zones", zones }));
+    show(from, emitter, "zone_changed", (zone) => proto.send({ type: "zone_changed", zone }));
+    show(from, emitter, "seek", (s) => proto.send({ type: "seek", ...s }));
+    show(from, emitter, "queue", (q) => proto.send({ type: "queue", ...q }));
+  }
+  show("arc", arc, "loomState", sendLoomState);
+  arc.on("available", updateSource);
+  let wasPaired = false;
+  bridge.on("status", () => {
+    if (roonPaired() === wasPaired) return;
+    wasPaired = !wasPaired;
+    if (choice !== null) watchRoon();
+    updateSource();
+  });
+  arc.on("searchResult", (res) => {
+    // The library's own search is Loom's too: its results go along for "Open in Loom ARC".
+    if (source === "arc") proto.send({ type: "loom_search_result", id: res.id, results: res.results });
+  });
   loom.on("state", (st) => {
-    proto.send({ type: "loom_state", connected: true, ...st });
+    if (source === "roon") sendLoomState(st);
     mpris.setLoomState(st);
     if (typeof st.manualCoreHost === "string") bridge.setLoomHost(st.manualCoreHost);
   });
   loom.on("disconnected", () => {
-    proto.send({ type: "loom_state", connected: false });
+    if (source === "roon") sendLoomState(null);
     mpris.setLoomState(null);
   });
-  loom.on("searchResult", (res) => proto.send({ type: "loom_search_result", id: res.id, results: res.results }));
+  loom.on("searchResult", (res) => {
+    if (source === "roon") proto.send({ type: "loom_search_result", id: res.id, results: res.results });
+  });
   let mprisWanted = false;
   let queueWanted = false;
   let queueMax = 50;
 
   proto.send({ type: "hello", version: VERSION, pid: process.pid, mprisAvailable: mpris.available, extensionId: opts.extensionId, extensionName: opts.displayName });
 
-  bridge.on("status", (s) => proto.send({ type: "status", ...s }));
-  bridge.on("zones", (zones) => {
-    proto.send({ type: "zones", zones });
-    mpris.update();
-  });
+  bridge.on("zones", () => mpris.update());
   bridge.on("zone_changed", (zone) => {
-    proto.send({ type: "zone_changed", zone });
     if (zone.zoneId === bridge.selectedZoneId) mpris.update();
   });
-  bridge.on("seek", (s) => {
-    proto.send({ type: "seek", ...s });
-    mpris.onSeek(s.zoneId, s.position);
-  });
-  bridge.on("queue", (q) => proto.send({ type: "queue", ...q }));
+  bridge.on("seek", (s) => mpris.onSeek(s.zoneId, s.position));
   const onLyrics = (l) => {
     if (!lyrics.set(l.zoneId, l.key, l.lrc, l.track)) return;
     const entry = lyrics.get(l.zoneId);
@@ -196,13 +280,19 @@ function main() {
     proto.send({ type: "lyrics_unsynced", zoneId: l.zoneId, value: has });
   };
   const clearLyrics = () => {
-    for (const zoneId of lyrics.zones()) onLyrics({ zoneId, key: null, lrc: "", track: "" });
+    for (const zoneId of lyrics.zones()) if (zoneId !== ARC_ZONE) onLyrics({ zoneId, key: null, lrc: "", track: "" });
     for (const zoneId of waveforms.keys()) proto.send({ type: "waveform", zoneId, waveform: [] });
     waveforms.clear();
     for (const zoneId of unsynced) proto.send({ type: "lyrics_unsynced", zoneId, value: false });
     unsynced.clear();
-    lyrics.clearState();
+    lyrics.clearState(ARC_ZONE);
   };
+  arc.on("lyrics", (l) => {
+    const ev = l || { zoneId: ARC_ZONE, key: null, lrc: "", plain: "", track: "", meta: null };
+    lyrics.report(ev);
+    onLyrics(ev);
+    proto.send({ type: "lyrics_plain", zoneId: ARC_ZONE, text: ev.plain });
+  });
   if (display) {
     display.on("waveform", (w) => {
       const key = w.waveform ? w.waveform.join(",") : "";
@@ -224,11 +314,8 @@ function main() {
       display.follow(bridge.selectedZoneId);
       display.start(bridge.status.host, bridge.status.httpPort);
     }
-    if (mprisWanted && bridge.selectedZoneId) {
-      mpris.enable();
-      proto.send({ type: "mpris", active: mpris.active, busName: "org.mpris.MediaPlayer2.roon" });
-    }
-    if (queueWanted && bridge.selectedZoneId) bridge.subscribeQueue(bridge.selectedZoneId, queueMax);
+    updateMpris();
+    if (source === "roon") subscribeQueue();
   });
   bridge.on("unpaired", () => {
     browse.sessions.clear();
@@ -236,71 +323,91 @@ function main() {
     clearLyrics();
     if (mpris.active) {
       mpris.disable();
-      proto.send({ type: "mpris", active: false, busName: "org.mpris.MediaPlayer2.roon" });
+      sendMpris();
     }
   });
 
+  // The source a command is for: named by its zone or output. One for the source that isn't shown any more (a click right
+  // as it changed) still goes where it was meant.
+  const forZone = (m) => (m.zoneId === ARC_ZONE || m.outputId === ARC_ZONE || (!m.zoneId && !m.outputId && source === "arc") ? arc : bridge);
+  const roonOnly = () => {
+    if (source === "arc") throw new Error("ARC plays on this machine only");
+    return bridge;
+  };
+
   const handlers = {
     ping: () => ({ pong: Date.now() }),
+    // "roon", "arc" or "" (never picked). The answer comes as a `sources` message.
+    set_source: (m) => {
+      const first = choice === null;
+      choice = m.source === "arc" || m.source === "roon" ? m.source : "";
+      if (first) {
+        watchRoon();
+        arc.start();
+      }
+      updateSource();
+      return { active: source };
+    },
     select_zone: (m) => {
+      if (m.zoneId === ARC_ZONE) return { selectedZoneId: ARC_ZONE }; // ARC's only zone
       bridge.selectZone(m.zoneId || null);
       mpris.setZone(bridge.selectedZoneId);
-      if (mprisWanted && bridge.selectedZoneId && bridge.transport && !mpris.active) {
-        mpris.enable();
-        proto.send({ type: "mpris", active: mpris.active, busName: "org.mpris.MediaPlayer2.roon" });
-      }
-      if (queueWanted && bridge.selectedZoneId && bridge.transport && bridge.queueZoneId !== bridge.selectedZoneId) {
-        bridge.subscribeQueue(bridge.selectedZoneId, queueMax);
-      }
+      updateMpris();
+      if (source === "roon" && queueWanted && bridge.selectedZoneId && bridge.transport && bridge.queueZoneId !== bridge.selectedZoneId) subscribeQueue();
       if (!m.fromLoom && bridge.selectedZoneId) loom.send({ cmd: "setZone", zoneId: bridge.selectedZoneId });
       return { selectedZoneId: bridge.selectedZoneId };
     },
-    loom_cmd: (m) => ({ ok: loom.send(m.payload || {}) }),
-    control: (m) => bridge.control(m.zoneId || bridge.selectedZoneId, m.action),
-    seek: (m) => bridge.seek(m.zoneId || bridge.selectedZoneId, m.how, m.seconds),
-    volume: (m) => bridge.volume(m.outputId, m.how, m.value),
-    mute: (m) => bridge.mute(m.outputId, m.how || "toggle"),
-    settings: (m) => bridge.settings(m.zoneId || bridge.selectedZoneId, m),
-    transfer: (m) => bridge.transfer(m.fromZoneId || bridge.selectedZoneId, m.toZoneId),
-    group: (m) => bridge.group(m.outputIds),
-    ungroup: (m) => bridge.ungroup(m.outputIds),
+    loom_cmd: (m) => ({ ok: (source === "arc" ? arc : loom).send(m.payload || {}) }),
+    control: (m) => forZone(m).control(m.zoneId || bridge.selectedZoneId, m.action),
+    seek: (m) => forZone(m).seek(m.zoneId || bridge.selectedZoneId, m.how, m.seconds),
+    volume: (m) => forZone(m).volume(m.outputId, m.how, m.value),
+    mute: (m) => forZone(m).mute(m.outputId, m.how || "toggle"),
+    settings: (m) => forZone(m).settings(m.zoneId || bridge.selectedZoneId, m),
+    transfer: (m) => roonOnly().transfer(m.fromZoneId || bridge.selectedZoneId, m.toZoneId),
+    group: (m) => roonOnly().group(m.outputIds),
+    ungroup: (m) => roonOnly().ungroup(m.outputIds),
     queue_subscribe: (m) => {
       queueWanted = true;
       queueMax = Number(m.max) || 50;
+      if (source === "arc") {
+        arc.subscribeQueue(queueMax);
+        return { zoneId: ARC_ZONE };
+      }
+      if (m.zoneId === ARC_ZONE) return { zoneId: null };
       bridge.subscribeQueue(m.zoneId || bridge.selectedZoneId, queueMax);
       return { zoneId: bridge.queueZoneId };
     },
     queue_unsubscribe: () => {
       queueWanted = false;
       bridge.stopQueue();
+      arc.stopQueue();
     },
-    play_from_here: (m) => bridge.playFromHere(m.zoneId || bridge.selectedZoneId, m.queueItemId),
-    browse: (m) => browse.browse(m.session || "popout", m),
-    load: (m) => browse.load(m.session || "popout", m),
-    reset_session: (m) => browse.reset(m.session || "popout"),
-    search: (m) => browse.search(String(m.query || ""), { category: m.category || "", limit: Number(m.limit) || 10, zoneId: m.zoneId, key: m.session || "launcher" }),
+    play_from_here: (m) => forZone(m).playFromHere(m.zoneId || bridge.selectedZoneId, m.queueItemId),
+    browse: (m) => library().browse(m.session || "popout", m),
+    load: (m) => library().load(m.session || "popout", m),
+    reset_session: (m) => library().reset(m.session || "popout"),
+    search: (m) => library().search(String(m.query || ""), { category: m.category || "", limit: Number(m.limit) || 10, zoneId: m.zoneId, key: m.session || "launcher" }),
     play_item: (m) => {
       const zoneId = m.zoneId || bridge.selectedZoneId;
-      if (m.ref) return browse.playRef(m.ref, m.mode || "play_now", zoneId);
-      return browse.playItem(m.session || "popout", m.itemKey, m.mode || "play_now", zoneId);
+      if (m.ref) return library().playRef(m.ref, m.mode || "play_now", zoneId);
+      return library().playItem(m.session || "popout", m.itemKey, m.mode || "play_now", zoneId);
     },
-    open_item: (m) => browse.openRef(m.ref, { zoneId: m.zoneId || bridge.selectedZoneId, key: m.session || "popout" }),
+    open_item: (m) => library().openRef(m.ref, { zoneId: m.zoneId || bridge.selectedZoneId, key: m.session || "popout" }),
     mpris: (m) => {
       mprisWanted = !!m.enabled;
-      if (mprisWanted && bridge.selectedZoneId && bridge.transport) mpris.enable();
-      else if (!mprisWanted) mpris.disable();
-      proto.send({ type: "mpris", active: mpris.active, busName: "org.mpris.MediaPlayer2.roon" });
+      updateMpris();
+      sendMpris();
       return { active: mpris.active, available: mpris.available };
     },
     set_connection: (m) => ({ restarted: bridge.setConnection({ mode: m.mode, host: m.host, port: m.port }) }),
     forget_core: () => {
       bridge.forgetCore();
     },
-    status: () => ({ ...bridge.status, selectedZoneId: bridge.selectedZoneId, mpris: mpris.active }),
-    zones: () => ({ zones: bridge.normalizedZones() }),
+    status: () => ({ ...api().status, source, selectedZoneId: source === "arc" ? ARC_ZONE : bridge.selectedZoneId, mpris: mpris.active }),
+    zones: () => ({ zones: api().normalizedZones() }),
     lyrics: (m) => {
       const zoneId = m.zoneId || bridge.selectedZoneId;
-      const entry = lyrics.current(zoneId, bridge.zones.get(zoneId));
+      const entry = zoneId === ARC_ZONE ? lyrics.get(ARC_ZONE) : lyrics.current(zoneId, bridge.zones.get(zoneId));
       return { lrc: entry ? entry.lrc : "", displayZone: opts.displayZone };
     },
     shutdown: () => {
@@ -343,7 +450,9 @@ function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     try {
+      clearTimeout(roonGoneTimer);
       loom.stop();
+      arc.stop();
       mpris.disable();
       if (display) display.stop();
       bridge.stop();

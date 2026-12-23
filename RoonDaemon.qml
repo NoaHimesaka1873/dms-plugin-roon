@@ -33,7 +33,7 @@ PluginComponent {
             if (root._announcedPairing)
                 return;
             root._announcedPairing = true;
-            ToastService.showInfo("Roon", "Connected to " + RoonService.coreName);
+            ToastService.showInfo(RoonService.sourceName, "Connected to " + RoonService.coreName);
         }
 
         function onBrowseModalRequested() {
@@ -119,8 +119,22 @@ PluginComponent {
             RoonService.setRadio(!RoonService.autoRadio);
             return "ok";
         }
+        // Roon or ARC: no name says which one is shown.
+        function source(name: string): string {
+            const want = (name || "").toLowerCase();
+            if (want === "")
+                return RoonService.source + (RoonService.bothSources ? "" : " (the only one available)");
+            if (want !== "roon" && want !== "arc" && want !== "toggle")
+                return "usage: source [roon|arc|toggle]";
+            const next = want === "toggle" ? (RoonService.arcMode ? "roon" : "arc") : want;
+            if (next !== RoonService.source && !RoonService.bothSources)
+                return (next === "arc" ? "ARC" : "Roon") + " isn't available";
+            RoonService.setSource(next);
+            return next;
+        }
         function status(): string {
             return JSON.stringify({
+                source: RoonService.source,
                 bridge: RoonService.bridgeState,
                 connection: RoonService.connectionState,
                 core: RoonService.coreName,

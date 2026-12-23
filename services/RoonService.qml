@@ -15,12 +15,26 @@ Singleton {
 
     readonly property string pluginId: "roon"
 
+    // --- source -----------------------------------------------------------------
+    // What the plugin shows: "roon" (the Core, through the extension API) or "arc" (Loom ARC's daemon arcd on this
+    // machine). The bridge decides from the user's choice and from what is there, see bridge/src/source.js.
+    property string source: "roon"
+    property bool roonReady: false
+    property bool arcReady: false
+    readonly property bool bothSources: roonReady && arcReady
+    readonly property bool arcMode: source === "arc"
+    readonly property string sourceName: arcMode ? "ARC" : "Roon"
+    // The Roon zone to go back to after a look at ARC.
+    property string _roonZoneId: ""
+
     // Roon desktop app via Bottles: "flatpak" | "native" | "none"
     property string bottlesKind: "none"
     property bool roonInstalled: false
     // Loom, the native Roon remote (github.com/noas-slopware/loom): its backend
     // `loomd` (package loomd) on PATH.
     property bool loomInstalled: false
+    // Its ARC counterpart: `arcd` (package arcd) on PATH.
+    property bool arcInstalled: false
     // Live IPC state from loomd (via bridge/src/loom.js).
     property bool loomConnected: false
     property string loomZoneId: ""
@@ -36,9 +50,10 @@ Singleton {
         const v = String(setting("roonAppChoice", "auto") || "auto");
         return v === "duxroon" ? "loom" : v;
     }
-    readonly property bool useLoom: loomInstalled && (appChoice === "auto" || appChoice === "loom")
-    readonly property bool roonAppAvailable: useLoom || (roonInstalled && appChoice !== "loom")
-    readonly property string appName: useLoom ? "Loom" : "Roon"
+    // ARC has one app here, Loom ARC.
+    readonly property bool useLoom: arcMode ? arcInstalled : loomInstalled && (appChoice === "auto" || appChoice === "loom")
+    readonly property bool roonAppAvailable: useLoom || (!arcMode && roonInstalled && appChoice !== "loom")
+    readonly property string appName: arcMode ? "Loom ARC" : (useLoom ? "Loom" : "Roon")
     readonly property string defaultAppCommand: bottlesKind === "native" ? "bottles-cli run -p Roon -b Roon" : "flatpak run --command=bottles-cli com.usebottles.bottles run -p Roon -b Roon"
 
     // --- wiring ---------------------------------------------------------------
@@ -56,11 +71,13 @@ Singleton {
     // --- bridge / connection --------------------------------------------------
     property string bridgeState: "stopped"        // stopped | starting | running | crashed
     property int bridgePid: 0
-    property string connectionState: "starting"   // starting | discovering | unauthorized | paired | disconnected
+    // starting | discovering | unauthorized | paired | disconnected, and for ARC signed_out | no_core
+    property string connectionState: "starting"
     property string coreName: ""
     property string coreId: ""
     property string coreHost: ""
     property int coreHttpPort: 0
+    property string artBase: ""   // arcd's image server
     property string statusMessage: ""
     // How this machine's bridge shows up in Roon → Settings → Extensions ("DMS Roon (<host>)").
     property string extensionName: "DMS Roon"
@@ -73,11 +90,14 @@ Singleton {
     // Roon has lyrics for the track but only unsynced ones, which it doesn't send out.
     property var lyricsUnsyncedByZone: ({})
     readonly property bool roonUnsyncedOnly: !!lyricsUnsyncedByZone[selectedZoneId]
+    // ARC's lyrics without times.
+    property var plainLyricsByZone: ({})
+    readonly property string plainLyrics: plainLyricsByZone[selectedZoneId] ?? ""
     // Roon's loudness outline for the track (0..1 per slice), same source as lyrics.
     property var waveformByZone: ({})
     readonly property var waveform: waveformByZone[selectedZoneId] ?? []
-    // Album-art accent from DMS, as long as the art it reads is Roon's (Roon is the active MPRIS player).
-    readonly property bool artAccent: MprisController.activePlayer?.identity === "Roon"
+    // Album-art accent from DMS, as long as the art it reads is the shown source's (its player is the active one).
+    readonly property bool artAccent: MprisController.activePlayer?.identity === (arcMode ? "Loom ARC" : "Roon")
     readonly property color accent: artAccent ? MediaAccentService.accent : Theme.primary
     readonly property color accentContainer: artAccent ? MediaAccentService.accentContainer : Theme.primaryContainer
     readonly property color onAccentContainer: artAccent ? MediaAccentService.onAccentContainer : Theme.onPrimaryContainer
@@ -263,6 +283,7 @@ Singleton {
         mprisActive = false;
         _pending = {};
         connectionState = "disconnected";
+        roonReady = arcReady = false;
         _setZones([]);
         if (_restartRequested) {
             _restartRequested = false;
@@ -356,9 +377,10 @@ Singleton {
 
     // Fire-and-forget command whose failure becomes a toast.
     function command(msg, label) {
+        const from = sourceName;
         request(msg, (ok, data, err) => {
             if (!ok)
-                bridgeError("Roon: " + (label || msg.type) + " failed", err || "");
+                bridgeError(from + ": " + (label || msg.type) + " failed", err || "");
         });
     }
 
@@ -380,7 +402,13 @@ Singleton {
             extensionName = msg.extensionName || "DMS Roon";
             _restartDelay = 1000;
             helloTimer.stop();
+            _showSource("roon"); // a new bridge starts there
             _pushSettings();
+            break;
+        case "sources":
+            roonReady = !!msg.roon;
+            arcReady = !!msg.arc;
+            _showSource(msg.active === "arc" ? "arc" : "roon");
             break;
         case "status":
             _onStatus(msg);
@@ -426,6 +454,15 @@ Singleton {
             else
                 delete map[msg.zoneId];
             lyricsUnsyncedByZone = map;
+            break;
+        }
+        case "lyrics_plain": {
+            const map = Object.assign({}, plainLyricsByZone);
+            if (msg.text)
+                map[msg.zoneId] = msg.text;
+            else
+                delete map[msg.zoneId];
+            plainLyricsByZone = map;
             break;
         }
         case "lyrics": {
@@ -477,7 +514,63 @@ Singleton {
         }
     }
 
+    // The user's pick, kept across restarts.
+    function setSource(name) {
+        PluginService.savePluginState(pluginId, "source", name);
+        send({ type: "set_source", source: name });
+    }
+
+    // Nothing of one source stays on screen for the other; the bridge sends the new one's state right after.
+    function _showSource(name) {
+        if (name === source)
+            return;
+        if (source === "roon")
+            _roonZoneId = selectedZoneId;
+        source = name;
+        connectionState = "starting";
+        coreName = coreId = coreHost = artBase = statusMessage = "";
+        coreHttpPort = 0;
+        selectedZoneId = "";
+        queue = [];
+        browseItems = [];
+        browseList = null;
+        browseBreadcrumbs = [];
+        browseCount = 0;
+        browseLoading = false;
+        searchQuery = "";
+        searchGroups = [];
+        searchLoading = false;
+        loomSearchResults = ({});
+        _setZones([]);
+        _syncSelected();
+    }
+
+    // For replies about the library: one that comes after the source changed is dropped.
+    function _sourceRequest(msg, cb) {
+        const from = source;
+        request(msg, (ok, data, err) => {
+            if (from === source)
+                cb(ok, data, err);
+        });
+    }
+
+    // Lyrics and waveforms belong to zones, and ARC's zone is "arc".
+    function _dropZoneData() {
+        const others = map => {
+            const kept = {};
+            for (const id in map)
+                if ((id === "arc") !== arcMode)
+                    kept[id] = map[id];
+            return kept;
+        };
+        lyricsByZone = others(lyricsByZone);
+        waveformByZone = others(waveformByZone);
+        lyricsUnsyncedByZone = others(lyricsUnsyncedByZone);
+        plainLyricsByZone = others(plainLyricsByZone);
+    }
+
     function _pushSettings() {
+        send({ type: "set_source", source: String(PluginService.loadPluginState(pluginId, "source", "") || "") });
         const mode = setting("connectionMode", "discovery");
         send({ type: "set_connection", mode: mode, host: String(setting("manualHost", "")), port: Number(setting("manualPort", 9330)) || 9330 });
         send({ type: "mpris", enabled: !!setting("mprisEnabled", true) });
@@ -494,12 +587,10 @@ Singleton {
         coreId = msg.coreId || "";
         coreHost = msg.host || "";
         coreHttpPort = msg.httpPort || 0;
+        artBase = msg.artBase || "";
         statusMessage = msg.message || "";
-        if (connectionState !== "paired") {
-            lyricsByZone = ({});
-            waveformByZone = ({});
-            lyricsUnsyncedByZone = ({});
-        }
+        if (connectionState !== "paired")
+            _dropZoneData();
         if (connectionState === "paired" && prev !== "paired")
             coreConnected();
         else if (connectionState === "disconnected" && prev === "paired")
@@ -554,7 +645,18 @@ Singleton {
         if (selectedZoneId && zoneById[selectedZoneId]) {
             return;
         }
+        if (arcMode) {
+            selectZone(zones[0].zoneId, true);
+            return;
+        }
         let fromLoom = false;
+        // Back from ARC: Loom's zone if it moved meanwhile, else the one from before.
+        const back = _roonZoneId ? (loomConnected && zoneById[loomZoneId]) || zoneById[_roonZoneId] : null;
+        _roonZoneId = "";
+        if (back) {
+            selectZone(back.zoneId, back.zoneId === loomZoneId);
+            return;
+        }
         let pick = findZoneByName(setting("defaultZoneName", ""));
         if (!pick && loomConnected && loomZoneId && zoneById[loomZoneId]) {
             pick = zoneById[loomZoneId];
@@ -576,7 +678,8 @@ Singleton {
         selectedZoneId = zoneId;
         queue = [];
         _trackKey = "";
-        PluginService.savePluginState(pluginId, "lastZoneId", zoneId);
+        if (!arcMode)
+            PluginService.savePluginState(pluginId, "lastZoneId", zoneId);
         send({ type: "select_zone", zoneId: zoneId, fromLoom: !!fromLoom });
         _syncSelected();
     }
@@ -637,10 +740,13 @@ Singleton {
 
     // --- art -----------------------------------------------------------------------------
     function artUrl(key, size) {
-        if (!key || !coreHost || !coreHttpPort)
+        if (/^https?:/.test(key || ""))
+            return key; // a streaming service's picture, in ARC
+        const base = artBase || (coreHost && coreHttpPort ? "http://" + coreHost + ":" + coreHttpPort : "");
+        if (!key || !base)
             return "";
         const s = size || 256;
-        return "http://" + coreHost + ":" + coreHttpPort + "/api/image/" + encodeURIComponent(key) + "?scale=fit&width=" + s + "&height=" + s + "&format=image/jpeg";
+        return base + "/api/image/" + encodeURIComponent(key) + "?scale=fit&width=" + s + "&height=" + s + "&format=image/jpeg";
     }
 
     function nowPlayingArtUrl(size) {
@@ -782,10 +888,10 @@ Singleton {
         msg.session = "popout";
         if (selectedZoneId)
             msg.zoneId = selectedZoneId;
-        request(msg, (ok, data, err) => {
+        _sourceRequest(msg, (ok, data, err) => {
             browseLoading = false;
             if (!ok) {
-                bridgeError("Roon browse failed", err || "");
+                bridgeError(sourceName + " browse failed", err || "");
                 return;
             }
             _onBrowse(data);
@@ -850,7 +956,7 @@ Singleton {
         if (browseLoading || browseItems.length >= browseCount)
             return;
         browseLoading = true;
-        request({ type: "load", session: "popout", offset: browseItems.length, count: 100 }, (ok, data, err) => {
+        _sourceRequest({ type: "load", session: "popout", offset: browseItems.length, count: 100 }, (ok, data, err) => {
             browseLoading = false;
             if (ok && data)
                 browseItems = browseItems.concat(data.items || []);
@@ -859,9 +965,9 @@ Singleton {
 
     // Play something from the popout browser without navigating the UI into it.
     function playBrowseItem(itemKey, mode) {
-        request({ type: "play_item", session: "popout", itemKey: itemKey, mode: mode || "play_now", zoneId: selectedZoneId }, (ok, data, err) => {
+        _sourceRequest({ type: "play_item", session: "popout", itemKey: itemKey, mode: mode || "play_now", zoneId: selectedZoneId }, (ok, data, err) => {
             if (!ok)
-                bridgeError("Roon play failed", err || "");
+                bridgeError(sourceName + " play failed", err || "");
             else if (data && data.message)
                 browseMessage(data.message, !data.ok);
             browseRefresh();
@@ -877,14 +983,14 @@ Singleton {
             return false;
         }
         searchLoading = true;
-        request({ type: "search", session: "launcher", query: query, category: category || "", limit: 8, zoneId: selectedZoneId }, (ok, data, err) => {
+        _sourceRequest({ type: "search", session: "launcher", query: query, category: category || "", limit: 8, zoneId: selectedZoneId }, (ok, data, err) => {
             // A newer search replaced this one; its own reply updates the results.
             if (query !== searchQuery || (ok && data && data.superseded))
                 return;
             searchLoading = false;
             searchGroups = ok && data ? (data.groups || []) : [];
             if (!ok)
-                bridgeError("Roon search failed", err || "");
+                bridgeError(sourceName + " search failed", err || "");
             searchResultsReady();
         });
         return true;
@@ -893,7 +999,7 @@ Singleton {
     function playRef(ref, mode, cb) {
         request({ type: "play_item", ref: ref, mode: mode || "play_now", zoneId: selectedZoneId }, (ok, data, err) => {
             if (!ok)
-                bridgeError("Roon play failed", err || "");
+                bridgeError(sourceName + " play failed", err || "");
             if (cb)
                 cb(ok, data, err);
         });
@@ -902,10 +1008,10 @@ Singleton {
     // Open a search result (album, artist, playlist...) in the popout's browser.
     function openRef(ref) {
         browseLoading = true;
-        request({ type: "open_item", ref: ref, session: "popout", zoneId: selectedZoneId }, (ok, data, err) => {
+        _sourceRequest({ type: "open_item", ref: ref, session: "popout", zoneId: selectedZoneId }, (ok, data, err) => {
             browseLoading = false;
             if (!ok) {
-                bridgeError("Roon browse failed", err || "");
+                bridgeError(sourceName + " browse failed", err || "");
                 return;
             }
             _onBrowse(data);
@@ -928,13 +1034,15 @@ Singleton {
         const script = 'if flatpak info com.usebottles.bottles >/dev/null 2>&1; then echo bottles=flatpak; elif command -v bottles-cli >/dev/null 2>&1; then echo bottles=native; else echo bottles=none; fi; ' +
             'for d in "$HOME/.var/app/com.usebottles.bottles/data/bottles/bottles/Roon" "${XDG_DATA_HOME:-$HOME/.local/share}/bottles/bottles/Roon"; do ' +
             'if [ -f "$d/bottle.yml" ] && ls "$d"/drive_c/users/*/AppData/Local/Roon/Application/Roon.exe >/dev/null 2>&1; then echo roon=1; break; fi; done; ' +
-            'if command -v loomd >/dev/null 2>&1 || [ -x "$HOME/.local/bin/loomd" ]; then echo loom=1; fi';
+            'if command -v loomd >/dev/null 2>&1 || [ -x "$HOME/.local/bin/loomd" ]; then echo loom=1; fi; ' +
+            'if command -v arcd >/dev/null 2>&1 || [ -x "$HOME/.local/bin/arcd" ]; then echo arcd=1; fi';
         Proc.runCommand("roon.detectApp", ["sh", "-c", script], (stdout, exitCode) => {
             const out = String(stdout || "");
             const m = out.match(/bottles=(\w+)/);
             bottlesKind = m ? m[1] : "none";
             roonInstalled = out.indexOf("roon=1") !== -1;
             loomInstalled = out.indexOf("loom=1") !== -1;
+            arcInstalled = out.indexOf("arcd=1") !== -1;
         }, 0, 15000);
     }
 
@@ -986,15 +1094,16 @@ Singleton {
     function loadDspPreset(oid) { sendLoom({ cmd: "loadDspPreset", oid: String(oid) }); }
     function loomSearch(query) {
         const q = String(query || "").trim();
-        if (!loomConnected || !q)
+        // For ARC the library search is this same one: its results come along by themselves.
+        if (!loomConnected || !q || arcMode)
             return;
         sendLoom({ cmd: "search", id: ++_loomSearchId, query: q });
     }
 
-    // Everything goes through loomd: it raises the running Loom frontend (whichever one
+    // Everything goes through loomd (arcd for ARC): it raises the running Loom frontend (whichever one
     // is installed) or starts one. The bridge starts loomd first if it isn't up yet.
     // On niri, also focus the frontend's window by app-id.
-    readonly property var loomAppIds: ["codes.noa.Loom", "codes.noa.LoomKirigami", "codes.noa.LoomGtk"]
+    readonly property var loomAppIds: ["codes.noa.Loom", "codes.noa.LoomKirigami", "codes.noa.LoomGtk"].map(id => arcMode ? id + ".Arc" : id)
     function openLoom(opts) {
         opts = opts || ({});
         let focused = false;
@@ -1010,7 +1119,7 @@ Singleton {
             console.warn("[roon] Loom focus failed:", e);
         }
         const payload = Object.assign({ cmd: "open", raise: true }, opts);
-        if (!payload.zone && selectedZoneId)
+        if (!payload.zone && selectedZoneId && !arcMode)
             payload.zone = selectedZoneId;
         sendLoom(payload);
         return focused;

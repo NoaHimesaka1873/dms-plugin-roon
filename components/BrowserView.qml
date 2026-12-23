@@ -8,6 +8,7 @@ Item {
     id: root
 
     property string pendingInputKey: ""
+    property string pendingPrompt: ""
     readonly property real contentHeight: navRow.height + searchField.height + Theme.spacingS * 2 + (RoonService.browseItems.length > 0 ? list.contentHeight : 140)
 
     Component.onCompleted: {
@@ -19,6 +20,10 @@ Item {
         target: RoonService
         function onCoreConnected() {
             RoonService.browseHome();
+        }
+        function onSourceChanged() {
+            root.pendingInputKey = "";
+            searchField.text = "";
         }
     }
 
@@ -40,6 +45,7 @@ Item {
         [/^settings$/i, "settings"],
         [/^search/i, "search"],
         [/^history$/i, "history"],
+        [/^listen later$/i, "schedule"],
         [/^(recent|new)/i, "schedule"],
         [/^(favou?rites?|bookmarks?)$/i, "favorite"],
         [/^(works?|compositions?)$/i, "music_note"],
@@ -64,7 +70,7 @@ Item {
             return;
         if (item.inputPrompt) {
             root.pendingInputKey = item.itemKey;
-            searchField.placeholderText = item.inputPrompt.prompt || "Search";
+            root.pendingPrompt = item.inputPrompt.prompt || "Search";
             searchField.forceActiveFocus();
             return;
         }
@@ -113,6 +119,8 @@ Item {
                 font.weight: Font.Medium
                 color: Theme.surfaceText
                 elide: Text.ElideLeft
+                wrapMode: Text.NoWrap
+                maximumLineCount: 1
             }
 
             DActionButton {
@@ -127,11 +135,10 @@ Item {
 
         DTextField {
             id: searchField
-            readonly property string defaultPlaceholder: "Search Roon library"
             width: parent.width
             leftIconName: "search"
             showClearButton: true
-            placeholderText: defaultPlaceholder
+            placeholderText: root.pendingInputKey ? root.pendingPrompt : "Search " + RoonService.sourceName + " library"
             onAccepted: {
                 const q = text.trim();
                 if (!q)
@@ -139,7 +146,6 @@ Item {
                 if (root.pendingInputKey) {
                     RoonService.browseInput(root.pendingInputKey, q);
                     root.pendingInputKey = "";
-                    placeholderText = defaultPlaceholder;
                 } else {
                     RoonService.browseSearch(q);
                 }
@@ -148,7 +154,6 @@ Item {
             onTextChanged: {
                 if (text.length === 0 && root.pendingInputKey) {
                     root.pendingInputKey = "";
-                    placeholderText = defaultPlaceholder;
                 }
             }
         }
@@ -291,7 +296,7 @@ Item {
 
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: RoonService.browseList ? "Nothing here" : "Browse your Roon library"
+                    text: RoonService.browseList ? "Nothing here" : "Browse your " + RoonService.sourceName + " library"
                     color: Theme.surfaceVariantText
                 }
             }

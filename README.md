@@ -1,6 +1,6 @@
 # Roon for Dux Modular Shell
 
-A [Dux Modular Shell](https://danklinux.com) (DMS) plugin that puts [Roon](https://roon.app) on your desktop.
+A [Dux Modular Shell](https://danklinux.com) (DMS) plugin that puts [Roon](https://roon.app) on your desktop. ARC too, through [Loom ARC](https://github.com/noas-slopware/loom).
 
 <p align="center"><img src="screenshots/popout.png" width="420" alt="Roon popout: now playing"></p>
 
@@ -16,7 +16,17 @@ A [Dux Modular Shell](https://danklinux.com) (DMS) plugin that puts [Roon](https
 - **Desktop widget**: resizable now-playing card on the desktop layer.
 - **MPRIS bridge**: the selected zone shows up as an MPRIS player, so media keys, `playerctl` and DMS's own media widget work.
 - **Open in Roon**: focuses your Roon window or launches the app via Bottles.
-- **IPC**: `dms ipc call roon playpause|next|previous|volume up|zone "Living Room"|seek +10|browse|popout zones|open|status` for compositor keybinds.
+- **IPC**: `dms ipc call roon playpause|next|previous|volume up|zone "Living Room"|seek +10|browse|popout zones|open|source arc|status` for compositor keybinds.
+
+## Roon and ARC
+
+With [Loom ARC](https://github.com/noas-slopware/loom)'s daemon `arcd` installed (1.0.0-beta.6 or later) and signed in, every surface of the plugin can show ARC on this machine instead of Roon's zones: transport, queue, library browser, launcher search, lyrics.
+
+- **Both available**: a Roon | ARC switch appears in the popout's header, the dash tab's Zones card, the Control Center detail and the settings. The launcher has it as "Show ARC", and `dms ipc call roon source roon|arc|toggle` does the same. Your pick is remembered.
+- **Only one available**: the plugin shows that one, no switch. When the Core goes away it waits 10 seconds before moving to ARC, so a Core restart doesn't flip it.
+- The plugin starts `arcd` when ARC is the one shown and it isn't running. It never stops it.
+- ARC plays on this machine only, so there is no Zones tab, transfer or grouping. `arcd` is an MPRIS player of its own ("Loom ARC"), so the plugin's MPRIS bridge steps aside meanwhile.
+- The library lists follow the sort order and filters set in Loom ARC.
 
 ## Lyrics
 
@@ -74,6 +84,7 @@ cd bridge
 npm install --allow-git=all   # the Roon API packages are git dependencies
 npm run build                 # → ../dist/roon-bridge.cjs
 npm test                      # offline tests against a fake Core on 127.0.0.1
+npm run test:netns            # the same plus discovery, in a network namespace of its own
 node ../dist/roon-bridge.cjs --state-dir /tmp/roon-dev --linger 30   # standalone test
 dms ipc call plugins reload roon   # after editing surface QML (bar widget, daemon, launcher, desktop, dash tab and card)
 dms restart                        # after editing services/, components/, assets/ or RoonSettings.qml

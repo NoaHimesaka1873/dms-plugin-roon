@@ -317,8 +317,9 @@ class LyricsStore {
     this.writeState();
   }
 
-  clearState() {
-    this.state.clear();
+  // Forget every zone but `keep`.
+  clearState(keep) {
+    for (const zoneId of [...this.state.keys()]) if (zoneId !== keep) this.state.delete(zoneId);
     this.writeState();
   }
 

@@ -3,6 +3,7 @@ import qs.Common
 import qs.Modules.Plugins
 import qs.DCommon.Widgets
 import "./services"
+import "./components"
 
 PluginSettings {
     id: root
@@ -35,6 +36,11 @@ PluginSettings {
         width: parent.width
         text: {
             const s = RoonService.connectionState;
+            if (RoonService.arcMode) {
+                if (s === "paired")
+                    return "Showing ARC" + (RoonService.coreName ? ", connected to " + RoonService.coreName : "") + (RoonService.statusMessage ? ". " + RoonService.statusMessage : "");
+                return "ARC: " + (RoonService.statusMessage || "Disconnected");
+            }
             if (s === "paired")
                 return "Connected to " + RoonService.coreName + " (" + RoonService.coreHost + ":" + RoonService.coreHttpPort + ")";
             if (s === "unauthorized")
@@ -50,6 +56,22 @@ PluginSettings {
         wrapMode: Text.WordWrap
     }
 
+    Column {
+        width: parent.width
+        spacing: Theme.spacingXS
+        visible: RoonService.bothSources
+
+        SourceToggle {}
+
+        StyledText {
+            width: parent.width
+            text: "Show Roon's zones, or ARC on this machine through Loom ARC. The same switch is in the popout and the dash tab. With only one of them available, the plugin uses that one."
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.surfaceVariantText
+            wrapMode: Text.WordWrap
+        }
+    }
+
     Row {
         spacing: Theme.spacingS
 
@@ -60,6 +82,7 @@ PluginSettings {
         }
 
         DButton {
+            visible: !RoonService.arcMode
             text: "Re-pair"
             iconName: "link_off"
             onClicked: RoonService.forgetCore()
@@ -128,7 +151,7 @@ PluginSettings {
     StyledText {
         width: parent.width
         visible: RoonService.lyricsDisplayEnabled && RoonService.paired
-        text: RoonService.lyrics ? "Receiving lyrics for " + (RoonService.selectedZone ? RoonService.selectedZone.name : "the selected zone") : "Roon has no lyrics for the current track"
+        text: RoonService.lyrics ? "Receiving lyrics for " + (RoonService.selectedZone ? RoonService.selectedZone.name : "the selected zone") : RoonService.sourceName + " has no lyrics for the current track"
         font.pixelSize: Theme.fontSizeSmall
         color: RoonService.lyrics ? Theme.primary : Theme.surfaceVariantText
         wrapMode: Text.WordWrap
@@ -404,6 +427,8 @@ PluginSettings {
     StyledText {
         width: parent.width
         text: {
+            if (RoonService.arcMode)
+                return RoonService.useLoom ? "Showing ARC: \"Open\" brings up Loom ARC." : "Loom ARC isn't installed (no arcd).";
             if (RoonService.useLoom)
                 return "Loom found. \"Open\" brings it up on the zone selected here.";
             if (RoonService.appChoice === "loom")

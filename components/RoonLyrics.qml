@@ -39,13 +39,33 @@ Item {
 
     // Roon has only unsynced lyrics, which it keeps to its own app, and no
     // provider found any: say that instead of a bare "No results".
-    readonly property bool unsyncedOnly: RoonService.roonUnsyncedOnly && (roonLyrics.state === "none" || roonLyrics.state === "error")
+    readonly property bool nothingFound: roonLyrics.state === "none" || roonLyrics.state === "error"
+    readonly property bool unsyncedOnly: RoonService.roonUnsyncedOnly && nothingFound
+    // ARC does hand out lyrics without times: shown as they are when no provider has synced ones.
+    readonly property bool plainOnly: RoonService.plainLyrics !== "" && RoonService.lyrics === "" && nothingFound
 
     LyricsOverlay {
         anchors.fill: parent
-        visible: !root.unsyncedOnly
+        visible: !root.unsyncedOnly && !root.plainOnly
         lyrics: roonLyrics
         radius: root.radius
+    }
+
+    DFlickable {
+        anchors.fill: parent
+        anchors.margins: Theme.spacingL
+        visible: root.plainOnly
+        contentHeight: plainText.implicitHeight
+        clip: true
+
+        StyledText {
+            id: plainText
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: RoonService.plainLyrics
+            font.pixelSize: Theme.fontSizeLarge
+            color: Theme.surfaceText
+        }
     }
 
     Column {
