@@ -561,7 +561,10 @@ class ArcClient extends EventEmitter {
   _sendQueue() {
     const model = this.models.get("queue");
     if (!this.queueMax || !this.connected || !model) return;
-    const from = Math.max(0, Number(obj(this.props.queueInfo).currentIndex) || 0);
+    const info = obj(this.props.queueInfo);
+    // The rows and the position come one after the other; with only one of them here this would be another queue.
+    if (info.count !== undefined && Number(info.count) !== model.count) return;
+    const from = Math.max(0, Number(info.currentIndex) || 0);
     const to = Math.min(model.count, from + this.queueMax);
     for (let i = from; i < to; i++) {
       if (model.rows[i] && model.rows[i].id !== undefined) continue;

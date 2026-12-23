@@ -258,6 +258,41 @@ function client(t, dir) {
   return arc;
 }
 
+test("queue: one too big to come inline is asked for from the playing track on, once per change", async (t) => {
+  const dir = tmpDir(t);
+  const row = (i) => ({ id: String(i), title: `Track ${i}`, artist: "Ann", album: "Album", length: 100 });
+  const info = (currentIndex) => ({ ...props().queueInfo, currentIndex, count: 320 });
+  const arcd = fakeArcd(t, dir, { snapshot: { props: { ...props(), queueInfo: info(230) }, models: { queue: { count: 320, loading: false } } } });
+  await arcd.listen();
+  const asks = [];
+  arcd.on("msg", (m) => {
+    if (m.cmd !== "fetchRows") return;
+    asks.push([m.start, m.count]);
+    const count = Math.min(m.count, 250, 320 - m.start);
+    arcd.send({ event: "modelRows", id: "queue", start: m.start, rows: Array.from({ length: count }, (_, i) => row(m.start + i)) });
+  });
+  const arc = client(t, dir);
+  const next = () => new Promise((r) => arc.once("queue", r));
+  arc.start();
+  await new Promise((r) => arc.once("zones", r));
+  let got = next();
+  arc.subscribeQueue(50);
+  let { items } = await got;
+  assert.deepEqual([items.length, items[0].title, items[49].title], [50, "Track 230", "Track 279"]);
+  // The end of the queue: only what is left.
+  got = next();
+  arcd.send({ event: "props", changes: { queueInfo: info(300) } });
+  ({ items } = await got);
+  assert.deepEqual([items.length, items[0].title, items[19].title], [20, "Track 300", "Track 319"]);
+  // Another order: the old rows are gone.
+  got = next();
+  arcd.send({ event: "modelMeta", id: "queue", count: 260, reset: true });
+  arcd.send({ event: "props", changes: { queueInfo: { ...info(0), count: 260 } } });
+  ({ items } = await got);
+  assert.deepEqual([items.length, items[0].title], [50, "Track 0"]);
+  assert.deepEqual(asks, [[230, 50], [300, 20], [0, 50]]);
+});
+
 test("library: a row arcd announces in one of its two places only is asked for again", async (t) => {
   const dir = tmpDir(t);
   const arcd = fakeArcd(t, dir, { snapshot: { models: { queue: { count: 0, rows: [] }, albums: { count: 3, loading: false } } } });
