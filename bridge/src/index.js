@@ -15,7 +15,7 @@ const { ArcBrowse } = require("./arc-browse");
 const { pickSource } = require("./source");
 const { hostExtensionId, hostDisplayName } = require("./identity");
 
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 // How long Roon may be away (a Core starting up or reconnecting) before the plugin moves on to ARC by itself.
 const ROON_GONE_MS = 10000;
 

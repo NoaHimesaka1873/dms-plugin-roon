@@ -2,7 +2,7 @@
     "id": "roon",
     "name": "Roon",
     "description": "Roon and ARC control, library search, desktop now-playing and an MPRIS bridge",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "author": "Noa Himesaka",
     "license": "MIT",
     "icon": "album",

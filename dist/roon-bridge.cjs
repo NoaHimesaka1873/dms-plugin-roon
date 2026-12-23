@@ -26624,7 +26624,7 @@ var { ArcClient, ARC_ZONE } = require_arc();
 var { ArcBrowse } = require_arc_browse();
 var { pickSource } = require_source();
 var { hostExtensionId, hostDisplayName } = require_identity();
-var VERSION = "0.4.0";
+var VERSION = "0.4.1";
 var ROON_GONE_MS = 1e4;
 function usage() {
   return [

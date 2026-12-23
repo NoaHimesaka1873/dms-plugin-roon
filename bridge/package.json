@@ -1,7 +1,7 @@
 {
   "name": "dms-roon-bridge",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Roon sidecar for the Dux Modular Shell (DMS) Roon plugin",
   "main": "src/index.js",
   "type": "commonjs",

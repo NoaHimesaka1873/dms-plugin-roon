@@ -226,8 +226,11 @@ test("dist bridge: ARC picked while arcd isn't running starts it once and connec
   await arcd.listen();
   await until("ARC up", b, () => b.last("status").state === "paired" && b.last("status").coreId === "core-arc");
   await until("open passed on", arcd, () => arcd.got.some((m) => m.cmd === "open"));
-  assert.equal(b.started().split("\n").filter((l) => l === "arcd").length, 1);
+  // The started script writes its line on its own time; the socket here can be quicker.
+  const starts = () => b.started().split("\n").filter((l) => l === "arcd").length;
+  for (let i = 0; i < 100 && !starts(); i++) await new Promise((r) => setTimeout(r, 20));
   await b.stop();
+  assert.equal(starts(), 1);
 });
 
 test("dist bridge: with no Roon around it moves on to ARC by itself, and off it after signing out", async (t) => {
