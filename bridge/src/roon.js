@@ -327,7 +327,7 @@ class RoonBridge extends EventEmitter {
       coreId: "",
       host: target.host,
       httpPort: target.port,
-      message: `${what}. Retrying in ${Math.round(delay / 1000)} s.`,
+      message: `${what}. Retrying in ${Math.round(delay / 1000)}\u00a0s.`,
     });
     this._retryTimer = setTimeout(() => {
       this._retryTimer = null;

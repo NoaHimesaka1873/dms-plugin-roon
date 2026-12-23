@@ -186,7 +186,7 @@ DashCardComponent {
                 iconFilled: false
                 radius: Theme.buttonRadius(width, height, buttonSize, pressed, checked)
                 containerColor: root.tinted ? root.accentColor : RoonService.accentContainer
-                contentColor: root.tinted ? root.containerColor : RoonService.onAccentContainer
+                contentColor: root.tinted ? root.containerColor : RoonService.accentContainerText
                 enabled: RoonService.canPlay || RoonService.canPause
                 Accessible.name: RoonService.isPlaying ? "Pause" : "Play"
                 onClicked: RoonService.playPause()

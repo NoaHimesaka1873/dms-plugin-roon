@@ -5755,7 +5755,7 @@ var require_roon = __commonJS({
           coreId: "",
           host: target.host,
           httpPort: target.port,
-          message: `${what}. Retrying in ${Math.round(delay / 1e3)} s.`
+          message: `${what}. Retrying in ${Math.round(delay / 1e3)}\xA0s.`
         });
         this._retryTimer = setTimeout(() => {
           this._retryTimer = null;

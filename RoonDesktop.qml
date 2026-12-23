@@ -66,6 +66,7 @@ DesktopPluginComponent {
                 font.weight: Font.Bold
                 color: Theme.surfaceText
                 elide: Text.ElideRight
+                wrapMode: Text.NoWrap
             }
 
             StyledText {
@@ -75,6 +76,7 @@ DesktopPluginComponent {
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceVariantText
                 elide: Text.ElideRight
+                wrapMode: Text.NoWrap
             }
 
             Item {
@@ -94,9 +96,11 @@ DesktopPluginComponent {
             }
 
             Row {
+                width: parent.width
                 spacing: Theme.spacingXS
 
                 TransportControls {
+                    id: wideControls
                     playSize: 32
                     sideSize: 28
                     showModes: false
@@ -104,9 +108,12 @@ DesktopPluginComponent {
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - wideControls.width - Theme.spacingXS)
                     text: RoonService.selectedZone ? RoonService.selectedZone.name : ""
                     font.pixelSize: Theme.fontSizeSmall
                     color: Theme.surfaceVariantText
+                    elide: Text.ElideRight
+                    wrapMode: Text.NoWrap
                 }
             }
         }
@@ -138,6 +145,7 @@ DesktopPluginComponent {
                 font.weight: Font.Bold
                 color: Theme.surfaceText
                 elide: Text.ElideRight
+                wrapMode: Text.NoWrap
             }
 
             StyledText {
@@ -147,6 +155,7 @@ DesktopPluginComponent {
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.surfaceVariantText
                 elide: Text.ElideRight
+                wrapMode: Text.NoWrap
             }
         }
 

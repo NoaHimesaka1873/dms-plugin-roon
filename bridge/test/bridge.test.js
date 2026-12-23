@@ -195,9 +195,9 @@ test("manual host that isn't up yet: says why, retries with backoff, pairs once 
   const { bridge, statuses } = startBridge(t, { stateDir: tmpDir(t), port });
   const failures = () => statuses.filter((s) => s.state === "disconnected");
   await until("first failure", 3000, () => failures().length >= 1, onStatus(bridge));
-  assert.equal(failures()[0].message, `Can't reach 127.0.0.1:${port} (connection refused). Retrying in 1 s.`);
+  assert.equal(failures()[0].message, `Can't reach 127.0.0.1:${port} (connection refused). Retrying in 1\u00a0s.`);
   await until("second failure", 3000, () => failures().length >= 2, onStatus(bridge));
-  assert.match(failures()[1].message, /Retrying in 2 s\.$/);
+  assert.match(failures()[1].message, /Retrying in 2\u00a0s\.$/);
 
   const core = new FakeCore({ autoApprove: true });
   await core.listen(port);

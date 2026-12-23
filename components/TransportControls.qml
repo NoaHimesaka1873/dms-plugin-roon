@@ -13,7 +13,7 @@ Item {
     property int sideSize: 40
     property bool showModes: true
     property color containerColor: RoonService.accentContainer
-    property color onContainerColor: RoonService.onAccentContainer
+    property color textOnContainer: RoonService.accentContainerText
     property color contentColor: Theme.surfaceText
     property color accentColor: RoonService.accent
     readonly property bool enabled_: RoonService.paired && RoonService.selectedZone !== null
@@ -36,8 +36,8 @@ Item {
             checkable: true
             checked: RoonService.shuffle
             containerColor: root.containerColor
-            contentColor: root.onContainerColor
-            iconColor: checked ? root.onContainerColor : root.contentColor
+            contentColor: root.textOnContainer
+            iconColor: checked ? root.textOnContainer : root.contentColor
             enabled: root.enabled_
             tooltipText: RoonService.shuffle ? "Shuffle on" : "Shuffle off"
             Accessible.name: "Shuffle"
@@ -67,7 +67,7 @@ Item {
             radius: Theme.buttonRadius(width, height, buttonSize, pressed, checked)
             iconName: RoonService.isPlaying ? "pause" : "play_arrow"
             containerColor: root.containerColor
-            contentColor: root.onContainerColor
+            contentColor: root.textOnContainer
             enabled: root.enabled_
             Accessible.name: RoonService.isPlaying ? "Pause" : "Play"
             onClicked: RoonService.playPause()
@@ -93,8 +93,8 @@ Item {
             checkable: true
             checked: RoonService.loop !== "disabled"
             containerColor: root.containerColor
-            contentColor: root.onContainerColor
-            iconColor: checked ? root.onContainerColor : root.contentColor
+            contentColor: root.textOnContainer
+            iconColor: checked ? root.textOnContainer : root.contentColor
             enabled: root.enabled_
             tooltipText: RoonService.loop === "loop_one" ? "Repeat one" : (RoonService.loop === "loop" ? "Repeat all" : "Repeat off")
             Accessible.name: "Repeat"

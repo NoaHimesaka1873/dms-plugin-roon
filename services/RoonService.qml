@@ -100,7 +100,7 @@ Singleton {
     readonly property bool artAccent: MprisController.activePlayer?.identity === (arcMode ? "Loom ARC" : "Roon")
     readonly property color accent: artAccent ? MediaAccentService.accent : Theme.primary
     readonly property color accentContainer: artAccent ? MediaAccentService.accentContainer : Theme.primaryContainer
-    readonly property color onAccentContainer: artAccent ? MediaAccentService.onAccentContainer : Theme.onPrimaryContainer
+    readonly property color accentContainerText: artAccent ? MediaAccentService.onAccentContainer : Theme.onPrimaryContainer
     // "flat" | "wavy" | "spectrum" (Roon's waveform)
     readonly property string seekStyle: String(setting("seekStyle", "spectrum"))
     readonly property bool lyricsDisplayEnabled: !!setting("lyricsDisplayZone", true)
