@@ -591,7 +591,7 @@ class ArcClient extends EventEmitter {
       let asked;
       let holes = 0;
       // Once per version of the list, the rest comes in with modelRows. Asked again while that leaves fewer and fewer
-      // holes: an arcd before 1.0.0-beta.7 announces a row that is in the list twice in one of its places only.
+      // holes: arcd up to 1.0.0-beta.6 announces a row that is in the list twice in one of its places only.
       const ask = (model, missing) => {
         if (asked === model && missing >= holes) return;
         asked = model;
